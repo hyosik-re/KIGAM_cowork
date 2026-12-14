@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>지하수 정보 한눈에 | 시작하기·대전 예시·엑셀 실습</title>
+  <meta name="description" content="주소나 좌표로 주변 관정·지질도·토양을 확인하세요. 대전 예시 지점과 엑셀로 조사노트를 직접 써볼 수 있습니다.">
+  <link rel="canonical" href="https://gwcenter.vercel.app/about">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="지하수 정보 한눈에">
+  <meta property="og:title" content="지하수 정보 한눈에 | 시작하기·대전 예시·엑셀 실습">
+  <meta property="og:description" content="주변 관정·지질·토양을 확인하고, 예시 지점과 엑셀로 현장조사를 체험해 보세요.">
+  <meta property="og:url" content="https://gwcenter.vercel.app/about">
+  <meta property="og:image" content="https://gwcenter.vercel.app/intro-media/gw-share-20261208.jpg">
+  <meta property="og:image:alt" content="GW 로고와 지하수 정보 한눈에 — 주소로 찾는 지하수 공간정보">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <link rel="icon" type="image/png" sizes="64x64" href="/intro-media/gw-favicon.png">
+  <link rel="stylesheet" href="/intro-media/about.css?v=20261208-gw">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="지하수 정보 한눈에">
+  <meta name="twitter:image" content="https://gwcenter.vercel.app/intro-media/gw-share-20261208.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:image:alt" content="GW 로고와 지하수 정보 한눈에">
+<style>
+.usage-note{position:relative;flex:none;color:#68756f;font-size:12px;font-weight:400;line-height:1.6;letter-spacing:normal}
+.usage-note summary{cursor:pointer;padding:12px 4px;min-height:44px;box-sizing:border-box;list-style:none;text-decoration:underline;text-underline-offset:3px}
+.usage-note summary::-webkit-details-marker{display:none}.usage-note summary::after{content:' ＋';text-decoration:none}.usage-note[open] summary::after{content:' −'}
+.usage-note summary:focus-visible{outline:2px solid #527d22;outline-offset:2px;border-radius:4px}
+.usage-note-body{position:absolute;right:0;bottom:calc(100% + 6px);z-index:2100;width:min(440px,calc(100vw - 40px));box-sizing:border-box;max-height:55vh;overflow:auto;padding:16px 18px;background:#fff;color:#394b42;border:1px solid #dbe3dd;border-radius:10px;box-shadow:0 4px 20px #0002;text-align:left}
+.usage-note-body p{margin:0 0 10px;font-size:12px;line-height:1.75;color:inherit}.usage-note-body p:last-child{margin-bottom:0}
+.usage-note-body a{display:inline;min-height:0;font-size:12px;font-weight:400;color:#375a24;text-decoration:underline}
+.map-contact .usage-note{margin-left:auto}.footer .usage-note{align-self:flex-end}
+</style>
+</head>
+<body>
+  <a class="skip" href="#content">본문 바로가기</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/" aria-label="지하수 정보 한눈에 지도 홈"><img class="brand-logo" src="/intro-media/gw-logo.png" width="64" height="44" alt="GW">지하수 정보 한눈에</a>
+      <nav class="nav-main" aria-label="소개 페이지 메뉴">
+        <a class="nav-section" href="#start">시작하기</a>
+        <a class="nav-section" href="#screens">대전 예시</a>
+        <a class="nav-section" href="#practice">시험용 엑셀</a>
+        <a class="nav-map" href="/">지도 열기</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    <section class="hero" id="start" aria-labelledby="intro-title">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <span class="section-tag">시작하기 · 내 위치 조회</span>
+          <h1 id="intro-title">지하수 정보<br><em>한눈에</em></h1>
+          <p>궁금한 주소부터 시작하세요. 주변 관정의 거리와 심도, 지질도, 토양정보를 한 지도에서 확인할 수 있습니다.</p>
+          <div class="actions">
+            <a class="button primary" href="/">내 주소로 시작하기</a>
+          </div>
+          <p class="start-hint">지도를 연 뒤 주소나 좌표를 검색해 주세요.</p>
+          <div class="hero-shortcuts"><a href="#screens">먼저 대전 예시 보기</a><a href="#practice">시험용 엑셀 안내</a></div>
+        </div>
+        <figure class="product">
+          <div class="product-stage">
+            <div class="browser-frame">
+              <div class="browser-bar" aria-hidden="true"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-address">gwcenter.vercel.app</span></div>
+              <img class="desktop-shot" src="/intro-media/desktop-wells.jpg" width="1160" height="750" alt="지하수 정보 한눈에 데스크톱 화면. 왼쪽에 주변 관정 조회 결과가 표시되고 오른쪽 지도에 조사 반경과 관정 위치가 표시됩니다." fetchpriority="high">
+            </div>
+            <div class="hero-phone">
+              <img src="/intro-media/phone-geology.jpg" width="390" height="665" alt="휴대폰 크기의 지하수 정보 한눈에 지질도 화면.">
+            </div>
+          </div>
+          <figcaption>대전 예시 지점 화면 · 배경지도 VWorld · 지질도 KIGAM</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="showcase wrap" id="screens" aria-labelledby="screens-title">
+      <div class="section-heading">
+        <div><span class="section-tag">대전 예시 · 검색 없이 둘러보기</span><h2 id="screens-title">대전 예시 둘러보기</h2><p>대전 유성구 과학로 124를 기준으로 관정·토양정보와 조사노트를 살펴보세요.</p></div>
+        <p class="swipe-note">옆으로 밀어 보기&nbsp; →</p>
+      </div>
+      <div class="demo-banner"><p><strong>어떤 정보를 볼 수 있는지 궁금하다면</strong><span>주소를 입력하지 않아도 예시 위치가 바로 열립니다.</span></p><a class="button primary" id="demo-map" href="/?lat=36.380076&amp;lon=127.357642&amp;addr=%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EA%B3%BC%ED%95%99%EB%A1%9C%20124&amp;view=wells">대전 예시 지도 열기</a></div>
+      <ul class="screen-strip" tabindex="0" aria-label="주변 관정, 토양정보, 조사노트 실제 화면">
+        <li class="screen wells">
+          <a class="screen-link" href="/?lat=36.380076&amp;lon=127.357642&amp;addr=%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EA%B3%BC%ED%95%99%EB%A1%9C%20124&amp;view=wells" aria-label="대전 주변 관정 예시 열기">
+            <div class="screen-copy">
+              <h3>주변 관정</h3>
+              <p>반경을 고르고 관정의 거리와 심도를 봅니다.</p>
+              <span class="screen-cta" aria-hidden="true">예시 열기 <span class="arrow">↗</span></span>
+            </div>
+            <div class="screen-device"><img src="/intro-media/phone-wells.jpg" width="390" height="665" alt="주변 관정정보 화면. 조회 반경과 관정 수, 개별 관정의 거리와 심도 항목이 표시됩니다." loading="lazy"></div>
+          </a>
+        </li>
+        <li class="screen soil">
+          <a class="screen-link" href="/?lat=36.380076&amp;lon=127.357642&amp;addr=%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EA%B3%BC%ED%95%99%EB%A1%9C%20124&amp;view=soil" aria-label="대전 토양정보 예시 열기">
+            <div class="screen-copy">
+              <h3>토양정보</h3>
+              <p>선택한 위치의 배수등급과 표토토성을 봅니다.</p>
+              <span class="screen-cta" aria-hidden="true">예시 열기 <span class="arrow">↗</span></span>
+            </div>
+            <div class="screen-device"><img src="/intro-media/phone-soil.jpg" width="390" height="665" alt="필지 기반 토양정보 화면. 배수등급과 표토토성, 유효토심 등 조회 결과가 표시됩니다." loading="lazy"></div>
+          </a>
+        </li>
+        <li class="screen notebook">
+          <a class="screen-link" href="/?lat=36.380076&amp;lon=127.357642&amp;addr=%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EA%B3%BC%ED%95%99%EB%A1%9C%20124&amp;view=fieldwork" aria-label="대전 조사노트 예시 열기">
+            <div class="screen-copy">
+              <h3>조사노트</h3>
+              <p>지점과 시료번호를 저장하고 엑셀 결과를 붙입니다.</p>
+              <span class="screen-cta" aria-hidden="true">예시 열기 <span class="arrow">↗</span></span>
+            </div>
+            <div class="screen-device"><img src="/intro-media/phone-notebook.jpg" width="390" height="470" alt="조사노트에 저장한 체험 지점. DEMO-001 시료번호와 시험용 질산성질소 농도가 표시됩니다." loading="lazy"></div>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="practice" id="practice" aria-labelledby="practice-title">
+      <div class="wrap practice-layout">
+        <div class="practice-copy">
+          <span class="section-tag">시험용 엑셀 · 파일 연결 연습</span><h2 id="practice-title">시험용 엑셀로<br>조사노트 연습하기</h2><p class="practice-intro">예시 지점을 저장한 뒤, 엑셀의 분석 결과를 연결하는 방법을 익혀보세요.</p>
+          <p class="sample-notice"><strong>실제 측정값이 아닌 연습용 자료입니다.</strong><br>시료번호 <code>DEMO-001</code> · 질산성질소 <strong>8.5 mg/L (NO3-N)</strong></p>
+          <div class="actions">
+            <a class="button primary" id="demo-xlsx" href="/demo-water-results.xlsx" download="지하수정보_시험용_질산성질소.xlsx">시험용 엑셀 받기</a>
+            <a class="button outline" id="demo-notebook" href="/?lat=36.380076&amp;lon=127.357642&amp;addr=%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EA%B3%BC%ED%95%99%EB%A1%9C%20124&amp;view=fieldwork">예시 조사노트 열기</a>
+          </div>
+        </div>
+        <ol class="practice-steps">
+          <li><strong>예시 지점 저장</strong><p>지점 이름에 ‘대전 체험 지점’을 입력합니다. <b>현장 채수 기록 입력</b>에서 시료번호 <code>DEMO-001</code>을 넣고 <b>지점 저장</b>를 누릅니다. 이미 같은 번호로 저장했다면 그 지점을 사용하세요.</p></li>
+          <li><strong>엑셀 연결</strong><p><b>분석 결과 XLSX 연결</b>에서 받은 파일을 선택합니다. ‘연결 가능 1건’이 보이면 <b>연결 가능한 결과 적용</b>을 누릅니다.</p></li>
+          <li><strong>저장한 지점에서 확인</strong><p>목록에 표시된 질산성질소 농도를 확인합니다. 이 파일의 수치는 업로드 연습용입니다.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div><strong>지하수 정보 한눈에</strong><p>개발: 한국지질자원연구원 지하수환경연구센터 서효식</p><p>로그인하지 않으면 조사노트는 현재 브라우저에만 저장됩니다. 로그인한 뒤 저장한 지점은 다른 기기에서도 같은 계정으로 볼 수 있습니다. 기존 브라우저 지점은 로그인 후 직접 가져올 수 있습니다. 관정의 운영 여부와 현장 출입·채수 가능 여부는 방문 전에 확인하세요.</p></div>
+        <div class="footer-actions">
+          <a class="footer-contact" href="mailto:hyosik@kigam.re.kr"><span>문의사항:</span><span>hyosik@kigam.re.kr</span></a>
+          <a class="nav-map" href="/">지도로 돌아가기</a>
+          <details class="usage-note data-note">
+      <summary>자료 출처·기준일</summary>
+      <div class="usage-note-body">
+        <p><b>관정·지하수위·수문지질 주제도</b><br>국가지하수정보센터(GIMS). 관정은 상세 정보의 자료 연도, 지하수위는 화면의 관측 시각을 기준으로 확인하세요. 주제도의 제작·갱신일은 현재 응답에서 확인되지 않습니다.</p>
+        <p><b>지질도</b><br>한국지질자원연구원(KIGAM) 지오빅데이터 오픈플랫폼. 도폭별 발행연도가 다르며, 현재 지도 응답에는 개별 기준일이 제공되지 않습니다.</p>
+        <p><b>토양정보</b><br>농촌진흥청 국립농업과학원 토양특성 상세 정보. 조사일은 현재 응답에서 확인되지 않습니다.</p>
+        <p><b>기상자료</b><br>기상청 API Hub ASOS 관측자료. 화면의 조회 기간과 각 행의 관측 날짜를 기준으로 확인하세요.</p>
+        <p><b>배경지도·주소·유역 경계</b><br>VWorld 디지털트윈국토. 배경지도 대체 표시는 OpenStreetMap, 지형도는 OpenTopoMap·SRTM을 사용합니다. 토지이용은 OpenStreetMap 자료입니다. 개별 기준일은 현재 응답에서 확인되지 않습니다.</p>
+        <p><b>거리뷰</b><br>Kakao Maps Roadview. 촬영 시점은 제공 화면에서 확인하세요.</p>
+        <p>조회 시점은 원자료의 조사·갱신일과 다릅니다. 기준일이 없는 자료를 오늘 갱신된 자료로 해석하지 마세요. 자료별 이용조건은 각 제공기관의 안내를 따릅니다.</p>
+      </div>
+    </details>
+    <details class="usage-note">
+      <summary>개발 및 이용 안내</summary>
+      <div class="usage-note-body">
+        <p>본 서비스는 연구과제 수행 과정에서 현장조사 지원을 위해 개발되었습니다.</p>
+        <p>개발 참여: 한국지질자원연구원 지하수환경연구센터 서효식</p>
+        <p>서비스의 코드·화면·설명문을 복제하여 재배포하거나 상업적으로 활용하려는 경우 사전에 문의해 주세요. 공개된 웹서비스 이용이 이러한 복제·재배포에 대한 허락을 의미하지는 않습니다. 외부 데이터·지도·라이브러리에는 각 제공자의 이용조건이 적용됩니다.</p>
+        <p>문의: <a href="mailto:hyosik@kigam.re.kr">hyosik@kigam.re.kr</a></p>
+      </div>
+    </details>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

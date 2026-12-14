@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>지하수 정보 한눈에</title>
+  <meta name="description" content="대한민국 지하수 공간정보 탐색기 — 주소 검색, 지질도, 관정정보, 지하수위, 거리뷰를 한 페이지에서 확인하세요.">
+  <link rel="canonical" href="https://gwcenter.vercel.app/">
+  <meta name="google-site-verification" content="4Sq9C1peyOEW0uSDVPhWhNgj73BwX-eGb6hmQIhNLE4" />
+  <meta name="naver-site-verification" content="93e5fff8c85a1991c47a574e6db964cc73374938" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="지하수 정보 한눈에">
+  <meta property="og:title" content="지하수 정보 한눈에">
+  <meta property="og:description" content="주소나 좌표로 주변 관정·지질·토양을 확인하고 조사노트에 현장 기록을 남겨 보세요.">
+  <meta property="og:image" content="https://gwcenter.vercel.app/intro-media/gw-share-20261208.jpg">
+  <meta property="og:image:alt" content="GW 로고와 지하수 정보 한눈에 — 주소로 찾는 지하수 공간정보">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://gwcenter.vercel.app/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="지하수 정보 한눈에">
+  <meta name="twitter:description" content="주소나 좌표로 주변 관정·지질·토양을 확인하고 조사노트에 현장 기록을 남겨 보세요.">
+  <meta name="twitter:image" content="https://gwcenter.vercel.app/intro-media/gw-share-20261208.jpg">
+  <link rel="icon" type="image/png" sizes="64x64" href="/intro-media/gw-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{--navy:#16322b;--green:#8dbd42;--lime:#dff0a6;--paper:#f4f6f1;--white:#fff;--muted:#636d67;--line:#dfe5dc;--error:#b74747;--radius:12px;--shadow-sm:0 1px 3px rgba(22,50,43,.07);--shadow-md:0 6px 20px rgba(22,50,43,.12)}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:'DM Sans','Noto Sans KR',sans-serif;color:var(--navy);background:var(--paper);overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+    header{height:70px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--navy);color:#fff;position:relative;z-index:20;box-shadow:var(--shadow-sm)}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.08em}.drop{width:32px;height:38px;border-radius:50% 50% 55% 55%;background:var(--green);transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 2px 8px rgba(141,189,66,.45)}.drop span{transform:rotate(-45deg);font-size:14px}.brand small{display:block;color:#b8c8c0;font-size:10px;letter-spacing:.17em;margin-top:3px}.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.tag{font-size:12px;color:#c9d8d0}
+    .search{height:72px;flex:0 0 auto;padding:12px 28px;display:flex;gap:10px;background:#fff;border-bottom:1px solid var(--line)}.address-wrap{position:relative;flex:1;min-width:0;display:flex}input{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:0 16px;font:14px inherit;outline:none;transition:border-color .15s ease,box-shadow .15s ease}.suggest-list{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-md);max-height:280px;overflow-y:auto;z-index:50}.suggest-item{padding:11px 16px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line);transition:background-color .1s ease}.suggest-item:last-child{border-bottom:0}.suggest-item:hover,.suggest-item.active{background:var(--paper)}input:focus{border-color:var(--green);box-shadow:0 0 0 3px #8dbd4226}button{font:inherit;cursor:pointer}.go{border:0;border-radius:var(--radius);background:var(--green);color:var(--navy);padding:0 24px;font-weight:600;transition:background-color .15s ease,box-shadow .15s ease,transform .1s ease}.go:hover{background:#78a935;box-shadow:var(--shadow-sm)}.go:active{transform:scale(.97)}.go.locate{background:var(--navy);color:#fff;padding:0 16px;white-space:nowrap}.go.locate:hover{background:#24483f}.coord{display:flex;align-items:center;padding:0 10px;color:var(--muted);font-size:12px;white-space:nowrap}
+    .recent-list{display:none;flex:0 0 auto;flex-wrap:wrap;gap:6px;padding:8px 28px;background:#fff;border-bottom:1px solid var(--line)}.recent-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:11px;transition:border-color .15s ease}.recent-chip:hover{border-color:var(--green)}.recent-go{border:0;background:#fff;color:var(--navy);padding:6px 10px;cursor:pointer;font:inherit;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background-color .15s ease}.recent-go:hover{background:var(--paper)}.recent-pin{border:0;border-left:1px solid var(--line);background:#fbfcfa;color:#8d711b;padding:6px 9px;cursor:pointer;font-size:12px}
+    .search-error{display:none;flex:0 0 auto;padding:9px 28px;background:#fdecea;color:var(--error);font-size:13px;border-bottom:1px solid var(--line)}
+    main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:var(--side-w,360px) 6px 1fr}main.side-collapsed{grid-template-columns:0 6px 1fr}/* display:none would drop .side out of the grid and shift the resizer/map into the wrong tracks, so keep it as a zero-width item and hide it instead. */
+    main.side-collapsed .side{visibility:hidden;overflow:hidden;border-right:0}.side{background:#fff;border-right:1px solid var(--line);overflow:auto;min-width:0}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;position:sticky;top:0;z-index:10;background:#fff;padding:8px;border-bottom:1px solid var(--line)}.tab{border:0;border-radius:8px;background:transparent;padding:11px 4px;color:var(--muted);font-size:12px;font-weight:500;transition:background-color .15s ease,color .15s ease}.tab:hover{background:var(--paper)}.tab.active{background:var(--green);color:var(--navy);box-shadow:var(--shadow-sm)}.panel{padding:24px}.eyebrow{color:#547625;font-size:11px;font-weight:600;letter-spacing:.14em}.panel h1{font-size:23px;margin:8px 0 6px;letter-spacing:-.01em}.panel p{color:var(--muted);font-size:13px;line-height:1.65}.card{border:1px solid var(--line);border-left:4px solid var(--green);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;margin:14px 0;font-size:12px;background:#fbfcfa;box-shadow:var(--shadow-sm)}.external{display:block;text-align:center;text-decoration:none;border-radius:var(--radius);background:var(--green);color:var(--navy);padding:12px 14px;margin:14px 0;font-size:13px;font-weight:600;transition:background-color .15s ease,transform .1s ease}.external:hover{background:#78a935}.external:active{transform:scale(.98)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.metric{border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow-sm)}.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.03em}.metric b{display:block;font-size:19px;margin-top:4px;font-weight:600}.status{padding:11px 13px;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:0 var(--radius) var(--radius) 0;font-size:12px;margin-top:13px;background:#fbfcfa;box-shadow:var(--shadow-sm)}.status.error{border-left-color:var(--error);color:var(--error);background:#fdf4f3}.weather-chart{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:var(--radius);background:#fff;margin-top:12px}.well{padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}.well-title{display:flex;align-items:baseline;gap:5px}.well-title b{color:#527d22}.well-title em{margin-left:auto;color:var(--muted);font-size:11px;font-style:normal}.well-address{margin-top:4px;color:var(--muted);line-height:1.45}.well-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.well-meta span{min-width:0;padding:7px 8px;border-radius:8px;background:var(--paper)}.well-meta small{display:block;color:var(--muted);font-size:9px}.well-meta strong{display:block;margin-top:2px;overflow:hidden;color:var(--navy);font-size:11px;text-overflow:ellipsis;white-space:nowrap}.source{font-size:10px!important;color:#6a746e!important;margin-top:15px!important}.map-wrap,#map{height:100%;width:100%}.map-wrap{min-width:0}.csv-btn{display:block;border:0;border-radius:var(--radius);background:var(--navy);color:#fff;padding:10px 14px;font-size:12px;font-weight:600;margin-top:12px;cursor:pointer;transition:background-color .15s ease,transform .1s ease}.csv-btn:hover{background:#24483f}.csv-btn:active{transform:scale(.97)}
+    .well-control{display:grid;grid-template-columns:1fr auto;gap:8px;margin:14px 0}.well-control label{grid-column:1/-1;color:var(--muted);font-size:11px;font-weight:600}.well-control select{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:10px 12px;font:12px inherit;color:var(--navy);outline:none;transition:border-color .15s ease}.well-control select:focus{border-color:var(--green);box-shadow:0 0 0 3px #8dbd4226}.well-control button{border:0;border-radius:var(--radius);background:var(--navy);color:#fff;padding:0 15px;font-size:12px;font-weight:600;transition:background-color .15s ease,transform .1s ease}.well-control button:hover{background:#24483f}.well-control button:active{transform:scale(.97)}.weather-control{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.weather-control label{color:var(--muted);font-size:10px;font-weight:600}.weather-control input{box-sizing:border-box;width:100%;height:38px;margin-top:4px;padding:0 8px;font-size:11px}.weather-control button{grid-column:1/-1;border:0;border-radius:var(--radius);background:var(--navy);color:#fff;padding:10px;font-size:12px;font-weight:600;transition:background-color .15s ease,transform .1s ease}.weather-control button:hover{background:#24483f}.weather-control button:active{transform:scale(.97)}.metric-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:14px 0;font-size:12px}.metric-picker label{display:flex;align-items:center;gap:6px;cursor:pointer}.chart-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px;font-size:11px;color:var(--muted)}.chart-legend span{display:flex;align-items:center;gap:5px}.chart-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}.table-scroll{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);max-height:320px;overflow-y:auto}.weather-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}.weather-table th,.weather-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}.weather-table th:first-child,.weather-table td:first-child{text-align:left;position:sticky;left:0;background:#fff}.weather-table thead th{background:#fbfcfa;color:var(--muted);font-weight:600;position:sticky;top:0;z-index:1}.weather-table tbody tr:hover{background:#fbfcfa}.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:14px 0;font-size:12px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;flex:0 0 auto}
+    /* z-index:0 confines Leaflet's panes (markers 600, controls 1000) to their own stacking context;
+       without it they compete with the sidebar resizer and steal its clicks. */
+    .map-wrap{position:relative;z-index:0}.roadview-stage{display:none;position:absolute;inset:0;z-index:500;background:#e8ece9}.roadview-stage.active{display:block}.map-wrap.roadview-mode #map{position:absolute!important;left:14px;bottom:14px;width:230px;height:170px;z-index:650;border:2px solid #fff;border-radius:10px;box-shadow:var(--shadow-md)}.map-tip{display:none;position:absolute;top:12px;left:12px;z-index:660;max-width:320px;padding:8px 12px;background:#16322be8;color:#fff;font-size:11px;line-height:1.45;pointer-events:none;border-radius:8px}.roadview-pick-mode .map-tip{display:block}.roadview-mode .map-tip{display:block;top:auto;bottom:194px;left:14px;max-width:230px}.roadview-legend{display:grid;gap:5px;margin:12px 0;font-size:11px;color:var(--muted)}.roadview-legend span{display:flex;align-items:center;gap:7px}.roadview-legend i{width:18px;height:4px;display:inline-block}.roadview-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.roadview-actions a{display:block;text-align:center;text-decoration:none;border-radius:8px;padding:10px 5px;font-size:10px;font-weight:600;transition:box-shadow .15s ease,transform .1s ease}.roadview-actions a:hover{box-shadow:var(--shadow-sm)}.roadview-actions a:active{transform:scale(.97)}.roadview-actions .naver{background:#03c75a;color:#fff}.roadview-actions .kakao{background:#fee500;color:#191919}.roadview-actions .google{background:#fff;border:1px solid var(--line);color:var(--navy)}.floating-legend{display:none;position:absolute;left:12px;bottom:12px;z-index:600;max-width:240px;padding:10px 12px;background:#fffffff2;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-md)}.floating-legend.active{display:block}.floating-legend .legend{margin:0}.geology-legend{width:min(240px,calc(100% - 24px));padding:0;overflow:hidden}.geology-legend:not(.is-expanded){width:auto}.geology-legend-toggle{display:flex;min-height:44px;width:100%;align-items:center;justify-content:space-between;gap:16px;border:0;background:transparent;color:var(--navy);padding:10px 12px;font-size:12px;font-weight:600;text-align:left;touch-action:manipulation}.geology-legend-toggle:hover{background:#f7f9f5}.geology-legend-toggle:active{background:#eef3e9}.geology-legend-state{color:#547625;font-size:11px;font-weight:600;white-space:nowrap}.geology-legend-body{max-height:min(55vh,360px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 12px 11px;border-top:1px solid var(--line);scrollbar-width:thin}.geology-legend-body .era-legend{margin-top:10px}.era-legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:11px;line-height:1.45;color:var(--muted)}.era-legend b{color:var(--navy)}.legend-note{font-size:11px;color:var(--muted);line-height:1.55;margin:8px 0 0}.legend-note a{color:#547625}.pano-cone{position:relative;width:28px;height:28px}.pano-dot{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#1f78b4;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}.pano-arrow{position:absolute;left:50%;top:50%;width:0;height:0;margin-left:-9px;margin-top:-24px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:20px solid #f39c12;transform-origin:50% 120%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+    .side::-webkit-scrollbar,.table-scroll::-webkit-scrollbar{width:8px;height:8px}.side::-webkit-scrollbar-thumb,.table-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}.side::-webkit-scrollbar-thumb:hover,.table-scroll::-webkit-scrollbar-thumb:hover{background:#c5cec0}
+    .spinner{display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .sat-toggle{position:absolute;top:12px;right:12px;z-index:600;border:0;border-radius:var(--radius);background:#fffffff2;color:var(--navy);padding:9px 14px;font-size:12px;font-weight:600;box-shadow:var(--shadow-md);cursor:pointer;transition:background-color .15s ease,color .15s ease}.sat-toggle:hover{background:#fff}.sat-toggle.active{background:var(--navy);color:#fff}.map-wrap.roadview-mode .sat-toggle,.map-wrap.roadview-pick-mode .sat-toggle{display:none}
+    .resizer{position:relative;z-index:40;background:var(--line);cursor:col-resize;transition:background-color .15s ease;touch-action:none}.resizer:hover,.resizer:focus-visible,body.resizing .resizer{background:var(--green)}.resizer:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+    .side-toggle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:52px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--navy);font-size:14px;line-height:1;cursor:pointer;box-shadow:var(--shadow-sm);transition:background-color .15s ease,color .15s ease}.side-toggle:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+    body.resizing{cursor:col-resize;user-select:none}body.resizing #map,body.resizing .roadview-stage{pointer-events:none}
+    .litho-lead{font-size:12px;margin:10px 0 0}.litho-legend{margin:10px 0 0;display:grid;gap:9px}.litho-group{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:#fbfcfa}.litho-head{display:flex;align-items:center;gap:7px;font-size:12px}.litho-head i{width:12px;height:12px;border-radius:3px;flex:0 0 auto}.litho-hint{font-size:10.5px!important;color:var(--muted);margin:5px 0 7px!important;line-height:1.5!important}.litho-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:4px 9px;font-size:11px;color:var(--muted)}.litho-items b{color:var(--navy);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    button:focus-visible,a:focus-visible{outline:3px solid var(--navy);outline-offset:2px;border-radius:4px}
+    .go.locate:focus-visible,.csv-btn:focus-visible,.sat-toggle.active:focus-visible,.well-control button:focus-visible,.weather-control button:focus-visible{outline-color:#fff}
+    @media(max-width:800px){body{overflow:auto}header{height:60px;padding:0 14px}.tag,.coord{display:none}.search{height:auto;padding:9px 12px;flex-wrap:wrap;row-gap:8px}.search .address-wrap{flex-basis:100%}.search .go{flex:1 1 0;padding:0 8px;white-space:nowrap}.recent-list,.search-error{padding:8px 12px}.go{padding:0 14px}main{height:auto;display:flex;flex-direction:column}.side,main.side-collapsed .side{display:contents}.tabs{order:1}.map-wrap{order:2;height:70vh;min-height:520px}.panel{order:3;padding:17px}.resizer{display:none}.map-wrap.roadview-mode #map{width:160px;height:120px}.roadview-mode .map-tip{bottom:144px;max-width:160px}.roadview-pick-mode .map-tip{max-width:calc(100% - 24px)}.geology-legend{left:max(8px,env(safe-area-inset-left));bottom:max(48px,calc(env(safe-area-inset-bottom) + 48px));width:min(230px,calc(100% - 72px))}.geology-legend:not(.is-expanded){width:auto;max-width:calc(100% - 72px)}.geology-legend-toggle{font-size:13px}.geology-legend-state{font-size:12px}.geology-legend-body{max-height:42vh}.era-legend,.geology-legend-body .legend-note{font-size:12px}}
+    @media(max-height:500px) and (orientation:landscape){.geology-legend{left:max(60px,calc(env(safe-area-inset-left) + 60px));bottom:max(40px,calc(env(safe-area-inset-bottom) + 40px));width:min(230px,calc(100% - 132px))}.geology-legend:not(.is-expanded){width:auto;max-width:calc(100% - 132px)}.geology-legend-toggle{font-size:12px}.geology-legend-state{font-size:11px}.geology-legend-body{max-height:110px}.era-legend,.geology-legend-body .legend-note{font-size:11px}}
+    @media(max-width:800px){.tabs{display:flex;grid-template-columns:none;flex:0 0 auto;box-sizing:border-box;width:100%;gap:6px;padding-top:6px;padding-right:max(10px,env(safe-area-inset-right));padding-bottom:6px;padding-left:max(10px,env(safe-area-inset-left));overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-padding-inline:max(10px,env(safe-area-inset-left));scroll-snap-type:x proximity;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;min-width:max-content;min-height:44px;padding:0 14px;white-space:nowrap;scroll-snap-align:center}}
+    .tab-bar{display:contents}
+    .tab-scroll-button,.mobile-scroll-down{display:none}
+    @media(max-width:800px){
+      .tab-bar{display:flex;position:sticky;top:0;z-index:10;order:1;flex:none;min-width:0;background:#fff;border-bottom:1px solid var(--line)}
+      .tab-bar .tabs{position:static;order:0;flex:1 1 auto;min-width:0;width:auto;border-bottom:0}
+      .tab-scroll-button:not([hidden]){display:block;flex:none;min-width:52px;min-height:44px;padding:0 max(5px,env(safe-area-inset-right)) 0 5px;border:0;border-left:1px solid var(--line);background:#f4f6f1;color:var(--navy);font-size:11px;font-weight:600;white-space:nowrap}
+      .tab-scroll-button:focus-visible{outline-offset:-3px}
+      .mobile-scroll-down:not([hidden]){display:flex;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(20px,calc(env(safe-area-inset-bottom) + 16px));z-index:900;align-items:center;justify-content:center;gap:6px;min-width:96px;min-height:52px;padding:12px 18px;border:2px solid #fff;border-radius:28px;background:#16352d;color:#fff;font-size:15px;font-weight:700;line-height:1.2;box-shadow:0 3px 14px #0005;touch-action:manipulation;cursor:pointer}
+      .mobile-scroll-down:focus-visible{outline:3px solid #8dbd42;outline-offset:3px}
+      .mobile-scroll-down:active{background:#294d37}
+      .panel{padding-bottom:96px}
+    }
+  
+    .soil-location label{display:block;font-weight:600;margin-bottom:8px}.soil-location input{box-sizing:border-box;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--navy);background:white;font:inherit}.soil-location .csv-btn{min-height:44px}.soil-location p:empty{display:none}.soil-note{font-size:12px!important}.soil-steps{padding-left:20px;line-height:1.8;margin-bottom:0}.soil-fields dt{font-weight:600;margin-top:12px}.soil-fields dd{margin:4px 0;color:var(--muted)}#panel details summary{cursor:pointer;min-height:24px;line-height:24px}#panel .soil-location{overflow-wrap:anywhere}
+  .current-location-info{margin:14px 16px 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;background:#f6f9f1;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.current-location-info[hidden]{display:none}.current-location-info p{margin:5px 0}.current-location-info dl{margin:8px 0 0;display:grid;grid-template-columns:62px 1fr;gap:3px 8px}.current-location-info dt{color:var(--muted)}.current-location-info dd{margin:0;font-variant-numeric:tabular-nums}@media(max-width:800px){.current-location-info{order:3;margin:12px 16px 0}.panel{order:4}}
+.field-actions{display:flex;gap:8px;flex-wrap:wrap}.field-actions button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:white;padding:8px 12px}#fieldForm label{display:block;margin:10px 0}#fieldForm input,#fieldForm textarea{display:block;box-sizing:border-box;width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}#fieldForm textarea{min-height:80px}.summary-export label,.card label{font-size:12px}.card select,.card input[type=number],.card input[type=file]{max-width:100%;box-sizing:border-box;min-height:44px}.card>label{display:block;margin:8px 0}.card summary{cursor:pointer}.card select{margin-left:5px}.field-actions{margin-top:8px}
+    #fieldList .card,#fieldResultsStatus,#fieldResultsPreview,#fieldStatus{overflow-wrap:break-word;overflow-wrap:anywhere}
+    .header-tools{display:flex;align-items:center;gap:12px}
+    .header-guide{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 9px;border:1px solid #ffffff32;border-radius:7px;background:#ffffff0a;color:#e7f1eb;text-decoration:none;font-size:12px;font-weight:500;white-space:nowrap}
+    .header-guide:hover,.header-guide:focus-visible{background:#ffffff20;outline-color:#dff0a6}
+    @media(max-width:800px){.header-tools{gap:0}.header-guide{padding-inline:8px}.brand small{font-size:9px;letter-spacing:.09em}}
+    .data-notice{padding:12px;border-radius:9px;background:#eef5ec;color:#244831;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+    .data-notice.warning{background:#fff4db;color:#704b08}
+    .hydro-status-card{border:1px solid #dce5dc;border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+    .hydro-status-card .source{line-height:1.6;margin:8px 0}
+    .hydro-opacity{display:block;font-size:13px;margin:12px 0}.hydro-opacity output{float:right;font-weight:600}
+    .hydro-opacity input{display:block;width:100%;margin:10px 0;accent-color:#638e2d}
+    .hydro-legend summary{cursor:pointer;font-size:13px;font-weight:600;padding:8px 0}
+    .hydro-legend ul{list-style:none;padding:0;max-height:240px;overflow:auto;margin:8px 0}
+    .hydro-legend li{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.6;margin:6px 0;overflow-wrap:anywhere}
+    .hydro-legend li i{display:block;width:14px;height:14px;border:1px solid #0002;border-radius:3px;flex:0 0 auto;margin-top:3px}
+
+
+    .brand{letter-spacing:-.035em;gap:10px;min-width:0;font-size:18px}
+    .gw-brand-logo{display:block;flex:none;width:64px;height:44px;object-fit:cover;background:white;border-radius:8px}
+    .brand small{font-size:11px;letter-spacing:0;margin-top:3px}
+    @media(max-width:800px){.brand{font-size:16px;gap:8px}.gw-brand-logo{width:54px;height:38px}.brand small{font-size:10px;letter-spacing:0}header{gap:10px}.header-tools{flex:none}}
+    @media(max-width:360px){header{padding-inline:10px}.brand{font-size:14px;gap:6px}.gw-brand-logo{width:46px;height:34px}.brand small{font-size:9px}.header-guide{font-size:11px;padding-inline:6px}}
+
+    /* Screen blending removes the white canvas without altering the original monogram. */
+    .gw-brand-logo{background:transparent;border-radius:0;filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+    .brand{isolation:isolate;background:var(--navy)}
+
+    .recent-remove{flex:none;display:grid;place-items:center;min-width:30px;min-height:30px;padding:0 7px;border:0;border-left:1px solid var(--line);background:#fff;color:#636d67;font:20px/1 inherit;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s ease,background-color .15s ease}
+    .recent-remove span{font-size:20px;line-height:1}
+    .recent-chip:hover .recent-remove,.recent-chip:focus-within .recent-remove{opacity:1;pointer-events:auto}
+    .recent-remove:hover{color:#a52b2b;background:#fff0f0}
+    .recent-remove:focus-visible{opacity:1;pointer-events:auto;outline:2px solid var(--navy);outline-offset:-3px}
+    @media(hover:none),(pointer:coarse){.recent-remove{opacity:1;pointer-events:auto;min-width:44px;min-height:44px}}
+.recent-items{display:contents}.recent-chip{max-width:100%;min-width:0}.recent-go{min-width:0}.recent-pin{flex:none}.recent-toggle{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--navy);padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}.recent-toggle:hover{border-color:var(--green)}.recent-toggle:focus-visible{outline:2px solid var(--navy);outline-offset:2px}@media(max-width:800px){.recent-toggle{min-height:44px}.recent-chip{max-width:100%}}
+  .well-select{cursor:pointer;border-radius:8px;padding:13px 10px;transition:background .15s}.well-select:hover{background:var(--paper)}.well-select.is-selected{background:#edf5e3;box-shadow:inset 4px 0 #e07720}.well-select:focus-visible{outline:2px solid var(--navy);outline-offset:2px}.selected-well{border:2px solid #e07720;border-radius:10px;padding:12px;margin:14px 0;background:#fffaf4}.selected-well[hidden]{display:none}.selected-well h2{font-size:15px;margin:0}.selected-well .well,.well-popup .well{border:0}.well-popup{min-width:220px}.well-popup .well-title{flex-wrap:wrap}.well-status{padding:16px;border:1px solid #b5cddd;border-left:5px solid #3478a3;border-radius:10px;background:#f0f7fc;margin:14px 0}.well-status strong{display:flex;align-items:center;gap:8px;font-size:16px}.well-status p{margin:8px 0 0;color:var(--navy)}.well-status-empty{border-color:#d8ba78;background:#fff9e9}.well-status-error{border-color:#ca7777;background:#fff1f1}.well-status-success{border-color:#93b86c;background:#f1f8e9}.well-status button{margin-top:12px;padding:10px 14px;min-height:44px;border:0;border-radius:8px;background:var(--navy);color:white;font:inherit;cursor:pointer}.well-control button:disabled{opacity:.6;cursor:wait}.csv-btn[hidden]{display:none}.recent-undo{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2000;display:flex;align-items:center;gap:16px;max-width:calc(100% - 32px);width:max-content;padding:10px 14px;background:var(--navy);color:#fff;border-radius:12px;box-shadow:0 4px 20px #0003;font-size:14px}.recent-undo[hidden]{display:none}.recent-undo button{border:0;border-radius:8px;background:#d9efba;color:var(--navy);font:inherit;font-weight:700;padding:10px 14px;min-height:44px;white-space:nowrap;cursor:pointer}.recent-undo button:focus-visible{outline:2px solid white;outline-offset:3px}</style>
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:image:alt" content="GW 로고와 지하수 정보 한눈에">
+<style>
+.map-contact{position:relative;z-index:1;display:flex;flex:none;justify-content:flex-end;align-items:center;gap:9px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #1c493714;background:#ffffff90}
+.usage-note{flex:none;color:#4d6258;font-size:11px;line-height:1.5}
+.usage-note summary{display:flex;align-items:center;gap:5px;cursor:pointer;min-height:32px;padding:4px 6px;list-style:none;border-radius:5px}
+.usage-note summary:hover,.usage-note[open] summary{background:#1c49370b;color:#173f36}
+.usage-note summary::-webkit-details-marker{display:none}
+.usage-note summary::after{content:'＋';color:#466655}
+.usage-note[open] summary::after{content:'−'}
+.usage-note summary:focus-visible{outline:2px solid #527d22;outline-offset:1px}
+.usage-note-body{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(100% + 5px);z-index:2;width:min(320px,calc(100% - 24px));max-height:min(46vh,280px);overflow:auto;overscroll-behavior:contain;padding:11px 13px;background:#f9fcfaed;color:#243e33;border:1px solid #23493626;border-radius:9px;box-shadow:0 3px 14px #173f361a;backdrop-filter:blur(8px);text-align:left;overflow-wrap:anywhere}
+.data-note .usage-note-body{width:min(370px,calc(100% - 24px))}
+.usage-note-body p{margin:0 0 7px;font-size:12px;line-height:1.55;color:inherit}
+.usage-note-body p:last-child{margin-bottom:0}
+.usage-note-body a{color:#315639;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:800px){main{flex:none}.usage-note summary{min-height:36px}}
+</style>
+<style>
+/* Compact topic navigation; result content precedes optional tools. */
+.tab-bar{display:block;position:sticky;top:0;z-index:15;padding:18px 16px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.panel-nav-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:14px;font-weight:600;letter-spacing:-.02em}
+.panel-nav-caption{font-size:11px;font-weight:400;color:var(--muted)}
+.panel-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f0f3ee;border-radius:11px}
+.panel-groups button{border:0;border-radius:8px;min-height:38px;background:transparent;color:#65736a;font-size:12px;font-weight:500;white-space:nowrap}
+.panel-groups button[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:0 2px 5px #16322b18}
+.tab-bar .tabs{position:static;display:flex;flex-wrap:wrap;width:100%;gap:4px;margin:10px 0 0;padding:0;border:0;overflow:visible;background:transparent;scroll-snap-type:none}
+.tab-bar .tab{flex:0 1 auto;min-width:0;min-height:34px;padding:7px 10px;border-radius:7px;font-size:12px;white-space:nowrap;box-shadow:none}
+.tab-bar .tab.active{background:#edf5df;color:#365d17;font-weight:600;box-shadow:inset 0 0 0 1px #cdddba}
+.tab[hidden],.tab-scroll-button{display:none!important}
+.panel{padding:22px 20px 14px}.panel h1{font-size:22px;line-height:1.4;margin-top:6px}.panel>.eyebrow{font-size:10px;letter-spacing:.07em}
+.panel>.metrics{margin-top:16px}.metric{box-shadow:none;background:#f8faf6;border-color:#e4eadd}.metric span{font-size:11px}.metric b{font-variant-numeric:tabular-nums}
+.summary-export{margin:8px 20px 24px;padding:0!important;border:1px solid var(--line);border-radius:12px;background:#f8faf6}
+.summary-export>summary{cursor:pointer;padding:14px 16px;font-size:13px;font-weight:600;min-height:48px}.summary-export>summary small{display:block;padding-left:16px;margin-top:4px;font-size:11px;font-weight:400;color:var(--muted)}
+.export-body{padding:0 16px 16px}.export-body .csv-btn{width:100%}.export-body select{margin-left:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px}
+.panel-help{border-top:1px solid var(--line);margin:18px 0 8px;padding-top:8px}.panel-help summary{font-size:12px;font-weight:500;color:#52634f;padding:8px 0;cursor:pointer}.panel-help p{font-size:12px}
+.panel .metric-picker:has(.hydro-toggle){grid-template-columns:1fr;gap:6px}.panel .metric-picker:has(.hydro-toggle) label{min-height:40px;padding:8px 10px;background:#f7f9f4;border:1px solid #e5eadf;border-radius:8px}.panel input[type=checkbox]{width:16px;flex:0 0 16px;accent-color:#638e2d}
+@media(max-width:800px){.tab-bar{order:1;position:relative;padding:12px 14px 10px}.panel-nav-heading{margin-bottom:8px}.panel-groups button{min-height:44px}.tab-bar .tabs{margin-top:8px}.tab-bar .tab{min-height:44px;padding:8px 12px}.panel{order:4;padding:20px 16px 16px}.summary-export{order:5;margin:8px 16px 90px}.side,main.side-collapsed .side{display:contents}.panel-nav-caption{font-size:11px}}
+</style>
+<style>
+/* Quiet map symbology with a compact, keyboard-accessible floating legend. */
+.hydro-map-legend{position:absolute;z-index:650;left:12px;bottom:26px;width:270px;max-width:calc(100% - 76px);border:1px solid #d5dfd5;border-radius:13px;background:#fffffff5;box-shadow:0 4px 18px #16322b20;overflow:hidden;color:#233e35}
+.hydro-map-legend[hidden],.hydro-map-legend-body[hidden]{display:none!important}
+.hydro-map-legend:not(.is-expanded){width:auto;min-width:184px}
+.hydro-map-legend-toggle{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-height:44px;padding:11px 14px;border:0;background:#fff;color:#233e35;text-align:left;font-size:13px;font-weight:600}
+.hydro-map-legend-toggle small{font-size:11px;font-weight:400;color:#6b7e70;margin-left:4px}.hydro-map-legend-action{font-size:11px;white-space:nowrap;color:#50654c;font-weight:500}
+.hydro-map-legend-body{max-height:min(40vh,340px);overflow-y:auto;overscroll-behavior:contain;padding:0 14px 12px;scrollbar-width:thin}
+.hydro-legend-caption{font-size:11px;line-height:1.6;color:#657368;margin:8px 0;overflow-wrap:anywhere}
+.hydro-overlap-note{font-size:11px;line-height:1.6;background:#faf2df;color:#775c23;padding:9px 10px;border-radius:8px;margin:8px 0}
+.hydro-map-legend-section{border-top:1px solid #e1e7df;padding:5px 0}
+.hydro-map-legend-section>summary{cursor:pointer;padding:8px 0;font-size:12px;font-weight:600;min-height:44px}
+.hydro-map-legend-section>summary small{display:block;font-size:10px;font-weight:400;color:#6e7c71;margin:5px 0 0 14px}
+.hydro-symbol-list,.hydro-legend .hydro-symbol-list{list-style:none;margin:8px 0;padding:0;max-height:none;overflow:visible}
+.hydro-symbol-list li,.hydro-legend .hydro-symbol-list li{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.hydro-symbol-list li .hydro-symbol{display:block;flex:0 0 16px;width:16px;height:16px;border:1px solid #53645e60;border-radius:4px;margin-top:3px;background:var(--symbol-color)}
+.hydro-symbol-list li .hydro-symbol.is-line{height:3px;border:0;border-radius:1px;margin-top:9px}
+.hydro-symbol-list b{display:block;font-weight:500;color:#2b4036}.hydro-symbol-list small{display:block;font-size:10px;color:#718073;margin-top:2px}
+.hydro-isolate{min-height:36px;padding:7px 10px;border:1px solid #cedccc;border-radius:7px;background:#f3f7ef;font-size:11px;color:#365332;font-weight:500}
+.hydro-popup{min-width:160px;max-width:250px}.hydro-popup-theme{font-size:10px;color:#6c796d}.hydro-popup .hydro-symbol-list{margin-bottom:0}
+@media(max-width:800px){.hydro-map-legend{left:10px;bottom:70px;width:245px;max-width:calc(100% - 64px)}.hydro-map-legend-body{max-height:min(35vh,260px)}.hydro-map-legend-toggle{min-height:46px}.hydro-isolate{min-height:44px}.hydro-map-legend-section>summary{min-height:44px}}
+@media(max-height:500px) and (orientation:landscape){.hydro-map-legend{left:60px;bottom:28px}.hydro-map-legend-body{max-height:120px}}
+</style>
+<style>
+  /* Distinct location pin and quiet well dots; selection is also encoded by size and rings. */
+  .location-marker{background:none;border:0;filter:drop-shadow(0 2px 3px #102c3555)}
+  .location-marker-shape{display:block;position:absolute;left:3px;top:3px;width:28px;height:28px;box-sizing:border-box;border:3px solid #fff;border-radius:50% 50% 50% 3px;background:#173f36;transform:rotate(-45deg)}
+  .location-marker-shape i{position:absolute;width:8px;height:8px;left:7px;top:7px;border-radius:50%;background:#d2e7a7}
+  .location-marker:focus-visible{outline:3px solid #173f36;outline-offset:5px;border-radius:8px}
+  .well-map-marker{cursor:pointer}
+  .well-map-marker.is-selected-well{paint-order:stroke fill;filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white) drop-shadow(0 2px 3px #173f3655)}
+  .well-marker-key{display:flex;gap:10px 16px;flex-wrap:wrap;padding:12px 0;color:#53665e;font-size:12px}
+  .well-marker-key span{display:inline-flex;align-items:center;gap:7px}
+  .well-marker-key i{display:inline-block;flex:none;box-sizing:border-box}
+  .key-location{width:13px;height:13px;border-radius:50% 50% 50% 2px;background:#173f36;transform:rotate(-45deg)}
+  .key-well{width:11px;height:11px;border-radius:50%;background:#7b9657;border:1px solid white;box-shadow:0 0 0 1px #b7c5bc}
+  .key-selected{width:16px;height:16px;border-radius:50%;background:#7b9657;border:3px solid #173f36;box-shadow:0 0 0 2px white,0 0 0 3px #d7e2da}
+  .well-select.is-selected{background:#edf4ee;box-shadow:inset 4px 0 #173f36}
+  .selected-well{border-color:#45695a;background:#f5f8f3}
+</style>
+  <style>
+    .well-photo-open, #wellPhotoBack {
+      min-height:44px; padding:10px 16px; background:#173f36; color:white;
+      font:600 14px/1.4 'Noto Sans KR',sans-serif; border:0; border-radius:8px;
+    }
+    .well-photo-open { width:100%; margin:8px 0 0 }
+    .well-photo-open:hover, #wellPhotoBack:hover { background:#2e594b }
+    .well-photo-open:focus-visible, #wellPhotoBack:focus-visible { outline:3px solid #638e2d; outline-offset:2px }
+    .panel .well-roadview-note { margin:8px 0 0; font-size:12px; line-height:1.6; color:#53665e }
+    .well-popup .well-photo-open { margin:0 0 8px }
+    .well-popup .well { padding:0 }
+    body:has(#wellPhoto[open]) { overflow:hidden }
+    #wellPhoto {
+      padding:0; margin:0; width:100%; max-width:none; height:100dvh; max-height:none;
+      background:var(--paper); border:0; color:var(--navy); overflow:hidden
+    }
+    #wellPhoto[open] { display:flex; flex-direction:column }
+    .well-photo-bar {
+      display:flex; align-items:center; gap:16px; padding:12px 20px;
+      background:white; border-bottom:1px solid var(--line)
+    }
+    #wellPhotoBack { white-space:nowrap; flex:none }
+    .well-photo-bar h2 { margin:0; font-size:16px }
+    .well-photo-bar p { margin:3px 0 0; font-size:13px; color:var(--muted) }
+    #wellPhotoFrame { flex:1; min-height:0; background:var(--paper) }
+    #wellPhotoFrame iframe { display:block; border:0; width:100%; height:100% }
+    .well-photo-only :is(header,.search,#recentList,.resizer,.side,.map-contact,#mobileScrollDown) { display:none!important }
+    body.well-photo-only { height:100dvh; overflow:hidden }
+    .well-photo-only main { display:block; height:100%; flex:none }
+    .well-photo-only #mapWrap { width:100%; height:100%; min-height:0 }
+    .well-photo-only .roadview-mode #map { pointer-events:none }
+    .well-photo-only .roadview-mode #mapTip { display:block }
+    .well-photo-only .well-ground-pin {
+      position:relative; display:flex; flex-direction:column; align-items:center;
+      width:154px; pointer-events:none; user-select:none; filter:drop-shadow(0 2px 3px #001b18a6)
+    }
+    .well-ground-pin span {
+      display:flex; align-items:center; gap:7px; padding:6px 10px; border:2px solid white;
+      border-radius:18px; background:#123e35; color:white; white-space:nowrap;
+      font:700 13px/1.3 'Noto Sans KR',sans-serif
+    }
+    .well-ground-pin b { color:#d3ff88; font-variant-numeric:tabular-nums }
+    .well-ground-pin::before {
+      content:""; order:1; width:3px; height:34px; background:white
+    }
+    .well-ground-pin::after {
+      content:""; position:absolute; bottom:-7px; left:50%; transform:translateX(-50%);
+      width:14px; height:14px; box-sizing:border-box; border-radius:50%; background:#b6ed55;
+      border:3px solid white; box-shadow:0 0 0 2px #173f36,0 0 0 7px #c2ff6559
+    }
+    .well-refocus {
+      position:absolute; z-index:665; top:12px; right:12px; display:flex; align-items:center;
+      gap:6px; padding:0 12px; min-height:44px; background:#fff; color:#173f36;
+      font:600 13px/1.3 'Noto Sans KR',sans-serif; border:0; border-radius:9px;
+      box-shadow:0 2px 10px #001b1840; cursor:pointer
+    }
+    .well-refocus:hover { background:#ecf6de }
+    .well-refocus:focus-visible { outline:3px solid #173f36; outline-offset:2px }
+    @media(max-height:420px) {
+      .well-photo-only .roadview-mode #map { width:120px; height:86px; bottom:8px; left:8px }
+      .well-photo-only .roadview-mode #mapTip { left:8px; bottom:100px; padding:5px 7px }
+      .well-ground-pin::before { height:20px }
+    }
+    .well-photo-only #mapWrap:not(.roadview-mode) #mapTip { display:block; top:20%; left:50%; transform:translateX(-50%); padding:16px; font-size:14px; width:max-content; max-width:90% }
+    @media(max-width:600px) {
+      .well-photo-bar { gap:10px; padding:10px 12px }
+      .well-photo-bar h2 { font-size:14px }
+      .well-photo-bar p { font-size:12px; word-break:keep-all }
+      #wellPhotoBack { padding-inline:10px }
+    }
+  </style>
+  <meta name="naver-maps-client-id" content="">
+  <style>
+    .tab-bar:has([data-panel-group="field"][aria-pressed="true"]) .tabs {display:none}
+    .field-from-well,.site-heading button,.site-chips button {
+      cursor:pointer; background:white; border:1px solid #d2ded6; border-radius:9px;
+      font:600 13px/1.45 'Noto Sans KR',sans-serif; color:#214e41; min-height:38px; padding:7px 11px
+    }
+    .field-from-well {display:block; width:100%; margin:6px 0 8px; min-height:42px; background:#eef5ec}
+    .site-heading,.site-caption {display:flex; align-items:center; justify-content:space-between; gap:8px}
+    .site-heading h1 {font-size:22px; margin:0}
+    .site-account {padding:10px 12px;border-radius:10px;background:#eff5f1;margin-bottom:16px;color:#214e41;font-size:13px}
+    div.site-account {display:flex;align-items:center;justify-content:space-between}
+    .site-account summary {font-weight:600;cursor:pointer;min-height:23px;line-height:23px}
+    .site-account label {display:block;margin-bottom:8px}
+    .site-account input {width:100%;margin-top:4px;padding:10px;min-height:42px;background:#fff;border:1px solid var(--line);border-radius:8px;font:inherit}
+    .site-account button {flex:1;cursor:pointer;font-size:13px;border:1px solid #ccdbce;background:#fff;border-radius:8px;color:#214e41;min-height:36px}
+    .site-account span {min-width:0;overflow-wrap:anywhere;flex:1}
+    .site-account #fieldSync {flex:none;padding-inline:8px;margin:0 5px}
+    .field-account-options {font-size:12px;margin:8px 0 14px;color:#475f54}
+    .field-account-options summary {cursor:pointer;padding:4px 0}
+    .field-account-options button,.field-account-options input {border:1px solid var(--line);border-radius:7px;padding:9px;background:white;color:#25483f;max-width:100%}
+    .field-account-options details {margin:10px 0}
+    #closeAccount button {color:#982d22;margin-top:8px}
+    .site-account #fieldLogout {flex:none;padding-inline:10px}
+    .site-account button[value=login] {background:#173f36;color:white}
+    .site-account p {font-size:12px;line-height:1.6}
+    #accountError {color:#983924}
+    #accountError:empty {display:none}
+    .site-heading small {font-size:16px; color:#557842}
+    .site-heading button:disabled {opacity:.55;cursor:default}
+    .site-caption {margin:22px 0 8px; font-size:14px}
+    .site-caption span,.site-hub .site-guide {font-size:12px;color:#5f736a;line-height:1.65}
+    .site-hub .site-guide {margin:8px 0 12px}
+    .site-chips {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+    .site-chips button {display:inline-flex;align-items:center;gap:6px;border-radius:22px;overflow-wrap:anywhere;max-width:100%}
+    .site-chips button[aria-pressed=true] {background:#183c32;color:#fff;border-color:#183c32}
+    .site-chips i,.field-tag i {display:inline-block;background:#638e2d;width:10px;height:10px;border-radius:50%;flex:none;border:1px solid #ffffff90}
+    .site-chips small {font:inherit;opacity:.82}
+    .site-hub button:not(:disabled):hover,.field-from-well:hover {box-shadow:0 0 0 2px #6a984859}
+    #fieldEntry {border:1px solid #c4d9c9;border-radius:12px;background:#f3f8f2}
+    #fieldEntry summary {font-size:14px;font-weight:600;cursor:pointer;color:#22493b;padding:12px}
+    #fieldForm.card {margin:0;border:0;box-shadow:none;border-radius:0 0 12px 12px;padding:0 14px 14px;background:transparent}
+    #fieldForm #fieldLocation {font-size:12px;margin:0;color:#526b5d;line-height:1.55}
+    #fieldForm label {font-size:13px;font-weight:500}
+    #fieldForm input,#fieldForm textarea,#fieldForm select {margin:4px 0 0;font-size:14px;font-weight:400}
+    #fieldForm select {display:block;width:100%;background:white;border:1px solid var(--line);border-radius:8px}
+    #fieldForm #fieldMore>summary {padding:6px 0;font-size:13px}
+    #fieldStatus:not(:empty) {background:#eef5ec;border-radius:8px;padding:9px;color:#294d40}
+    .field-tag {display:flex;align-items:center;gap:5px;font-size:12px;color:#466153;margin-bottom:6px;overflow-wrap:anywhere}
+    .field-saved b,.field-saved p {overflow-wrap:anywhere}
+    .field-saved b {font-size:16px}
+    .saved-site-pin i {display:block;width:25px;height:25px;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:-2px 2px 5px #132f284d}
+    .saved-site-pin i:before {content:"";display:block;width:9px;height:9px;background:white;border-radius:50%;margin:6px}
+  
+  .gw-recovery{width:min(420px,calc(100vw - 28px));max-height:90dvh;box-sizing:border-box;overflow:auto;color:#17382f;background:white;padding:clamp(16px,5vw,24px);border:0;border-radius:16px;box-shadow:0 12px 60px #082e2738;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+  .gw-recovery::backdrop{background:#0b241f80}
+  .gw-recovery h2{font-size:20px;margin:0 0 14px;color:#16372e}
+  .gw-recovery p{font-size:14px;margin:12px 0;color:#40584f}
+  .gw-recovery code{display:block;text-align:center;background:#eff7ec;padding:14px 4px;font-size:clamp(13px,4vw,18px);font-weight:bold;user-select:all;border-radius:9px;word-break:normal}
+  .gw-recovery label{display:block;font-size:14px;font-weight:600;margin-top:12px}
+  .gw-recovery input{display:block;width:100%;height:44px;box-sizing:border-box;border:1px solid #a7bbb3;border-radius:8px;margin-top:4px;padding:8px 10px;font-size:16px}
+  .gw-recovery .recovery-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+  .gw-recovery button,.recovery-panel button{font:inherit;font-weight:600;min-height:44px;border-radius:9px;border:1px solid #b1c8bd;color:#184739;background:#fff;padding:8px 12px;cursor:pointer}
+  .gw-recovery button{flex:1 1 auto}
+  .gw-recovery button.primary{background:#173d33;color:white;border-color:#173d33}
+  .gw-recovery button:disabled{opacity:.6;cursor:wait}
+  .gw-recovery .recovery-message{color:#8d4017;font-weight:600}
+  .gw-recovery .recovery-message:empty{display:none}
+  .recovery-panel button{margin:4px 4px 4px 0;font-size:14px}
+  .recovery-panel summary{min-height:32px;line-height:32px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <header><div class="brand"><img class="gw-brand-logo" src="/intro-media/gw-logo.png" width="64" height="44" alt="GW"><div>지하수 정보 한눈에<small>주소로 찾는 지하수 공간정보</small></div></div><div class="header-tools"><div class="header-right"><div class="tag">OPEN DATA · KOREA</div></div><a class="header-guide" href="/about">사용 안내</a></div></header>
+  <section class="search"><div class="address-wrap"><input id="address" placeholder="주소 또는 위도, 경도 (예: 37.56820, 126.99770)" aria-label="검색 주소 또는 위도, 경도" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="addressSuggest"><div id="addressSuggest" class="suggest-list" role="listbox"></div></div><button id="search" class="go" aria-live="polite">위치 검색</button><button id="locate" class="go locate" type="button" aria-live="polite">현재위치</button><button id="copyLink" class="go locate" type="button" title="현재 위치·화면 링크 복사" aria-live="polite">링크복사</button><div id="coord" class="coord">36.38008 · 127.35764 (WGS84)</div></section>
+  <div id="recentList" class="recent-list"></div>
+  <div id="recentUndo" class="recent-undo" hidden><span id="recentUndoMessage" role="status" aria-live="polite"></span><button id="undoRecent" type="button">되돌리기</button></div>
+  <div id="searchError" class="search-error" role="alert"></div>
+  <main>
+    <aside class="side" id="side">
+      <div class="tab-bar"><div class="panel-nav-heading"><span>공간정보 탐색</span><span class="panel-nav-caption">주제별 보기</span></div><div class="panel-groups" role="group" aria-label="정보 분류"><button type="button" data-panel-group="map" aria-pressed="true">지도 보기</button><button type="button" data-panel-group="observe" aria-pressed="false">지하수·기상</button><button type="button" data-panel-group="field" aria-pressed="false">현장 도구</button></div>
+        <nav class="tabs" id="mapTabs" role="tablist" aria-label="지도 정보 유형" aria-orientation="horizontal">
+          <button class="tab active" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel" data-view="overview">기본정보</button>
+          <button class="tab" role="tab" id="tab-streetview" aria-selected="false" aria-controls="panel" data-view="streetview" tabindex="-1">거리뷰</button>
+          <button class="tab" role="tab" id="tab-wells" aria-selected="false" aria-controls="panel" data-view="wells" tabindex="-1">관정정보</button>
+          <button class="tab" role="tab" id="tab-geology" aria-selected="false" aria-controls="panel" data-view="geology" tabindex="-1">지질도</button>
+          <button class="tab" role="tab" id="tab-topo" aria-selected="false" aria-controls="panel" data-view="topo" tabindex="-1">지형도</button>
+          <button class="tab" role="tab" id="tab-hydro" aria-selected="false" aria-controls="panel" data-view="hydro" tabindex="-1">수문지질 주제도</button>
+          <button class="tab" role="tab" id="tab-soil" aria-selected="false" aria-controls="panel" data-view="soil" tabindex="-1">토양정보</button>
+          <button class="tab" role="tab" id="tab-landuse" aria-selected="false" aria-controls="panel" data-view="landuse" tabindex="-1">토지이용</button>
+          <button class="tab" role="tab" id="tab-weather" aria-selected="false" aria-controls="panel" data-view="weather" tabindex="-1">기상자료</button>
+          <button class="tab" role="tab" id="tab-groundwater" aria-selected="false" aria-controls="panel" data-view="groundwater" tabindex="-1">지하수위</button>
+          <button class="tab" role="tab" id="tab-fieldwork" aria-selected="false" aria-controls="panel" data-view="fieldwork" tabindex="-1">내 지점</button>
+        </nav>
+        <button class="tab-scroll-button" id="tabScrollButton" type="button" aria-controls="mapTabs" aria-label="더 많은 지도 탭 보기" hidden>더 보기 ›</button>
+      </div>
+      <section id="currentLocationInfo" class="current-location-info" hidden aria-label="내 현재위치" aria-live="polite"></section><section id="panel" class="panel" role="tabpanel" aria-labelledby="tab-overview" aria-live="polite"></section><details class="summary-export"><summary><span>자료 내보내기</span><small>선택 지점 종합정보 · Excel</small></summary><div class="export-body"><label for="exportRadius" style="font-size:12px">엑셀 관정 반경 </label><select id="exportRadius" style="min-height:44px" aria-label="엑셀에 포함할 관정 반경"><option value="0.2" selected>200 m</option><option value="0.5">500 m</option><option value="1">1 km</option><option value="2">2 km</option><option value="5">5 km</option></select><button id="exportSummary" class="csv-btn" style="min-height:44px" type="button">선택 지점 종합정보 엑셀</button><p id="exportStatus" role="status" style="font-size:12px;overflow-wrap:anywhere"></p></div></details>
+    </aside>
+    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="사이드바 너비 조절 (좌우 방향키로 조절)" tabindex="0" aria-valuemin="260" aria-valuemax="680" aria-valuenow="360"><button class="side-toggle" id="sideToggle" type="button" aria-expanded="true" aria-controls="side" title="사이드바 접기">‹</button></div>
+    <section id="mapWrap" class="map-wrap"><div id="map"></div><button id="satToggle" class="sat-toggle" type="button" aria-pressed="false">위성지도</button><div id="mapTip" class="map-tip" aria-live="polite">지도를 클릭하면 거리뷰 위치가 변경됩니다.</div><div id="roadviewStage" class="roadview-stage" aria-label="카카오 로드뷰"></div><div id="landuseLegend" class="floating-legend"></div><div id="geologyLegend" class="floating-legend geology-legend"></div></section>
+  </main>
+  <footer class="map-contact">
+    <details class="usage-note data-note" name="footer-guide">
+      <summary>자료 출처·기준일</summary>
+      <div class="usage-note-body">
+        <p><b>관정·지하수위·수문지질 주제도</b><br>국가지하수정보센터(GIMS). 관정은 상세 정보의 자료 연도, 지하수위는 화면의 관측 시각을 기준으로 확인하세요. 주제도의 제작·갱신일은 현재 응답에서 확인되지 않습니다.</p>
+        <p><b>지질도</b><br>한국지질자원연구원(KIGAM) 지오빅데이터 오픈플랫폼. 도폭별 발행연도가 다르며, 현재 지도 응답에는 개별 기준일이 제공되지 않습니다.</p>
+        <p><b>토양정보</b><br>농촌진흥청 국립농업과학원 토양특성 상세 정보. 조사일은 현재 응답에서 확인되지 않습니다.</p>
+        <p><b>기상자료</b><br>기상청 API Hub ASOS 관측자료. 화면의 조회 기간과 각 행의 관측 날짜를 기준으로 확인하세요.</p>
+        <p><b>배경지도·주소·유역 경계</b><br>VWorld 디지털트윈국토. 배경지도 대체 표시는 OpenStreetMap, 지형도는 OpenTopoMap·SRTM을 사용합니다. 토지이용은 OpenStreetMap 자료입니다. 개별 기준일은 현재 응답에서 확인되지 않습니다.</p>
+        <p><b>거리뷰</b><br>Kakao Maps Roadview. 촬영 시점은 제공 화면에서 확인하세요.</p>
+        <p>조회 시점은 원자료의 조사·갱신일과 다릅니다. 기준일이 없는 자료를 오늘 갱신된 자료로 해석하지 마세요. 자료별 이용조건은 각 제공기관의 안내를 따릅니다.</p>
+      </div>
+    </details>
+    <details class="usage-note" name="footer-guide">
+      <summary>개발 및 이용 안내</summary>
+      <div class="usage-note-body">
+        <p>본 서비스는 연구과제 수행 과정에서 현장조사 지원을 위해 개발되었습니다.</p>
+        <p>개발 참여: 한국지질자원연구원 지하수환경연구센터 서효식</p>
+        <p>서비스의 코드·화면·설명문을 복제하여 재배포하거나 상업적으로 활용하려는 경우 사전에 문의해 주세요. 공개된 웹서비스 이용이 이러한 복제·재배포에 대한 허락을 의미하지는 않습니다. 외부 데이터·지도·라이브러리에는 각 제공자의 이용조건이 적용됩니다.</p>
+        <p>문의: <a href="mailto:hyosik@kigam.re.kr">hyosik@kigam.re.kr</a></p>
+      </div>
+    </details>
+  </footer>
+  <button id="mobileScrollDown" class="mobile-scroll-down" type="button" aria-label="페이지 아래로 이동" aria-controls="panel" hidden><span aria-hidden="true">↓</span> 아래로</button>
+  <script src="/fieldwork.js?v=20261214-review2"></script>
+  <script>
+    // Keep page navigation independent of the map SDK and its touch handlers.
+    (()=>{
+      const button=document.getElementById('mobileScrollDown');
+      const tabs = document.getElementById('mapTabs');
+      const tabBar = tabs.parentElement;
+      const tabScroll = document.getElementById('tabScrollButton');
+      const mobile=matchMedia('(max-width:800px)');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const atLastTab = () => tabs.scrollLeft >= tabs.scrollWidth - tabs.clientWidth - 2;
+      function updateTabScroll() {
+        const hide = !mobile.matches || tabs.scrollWidth <= tabBar.clientWidth + 1;
+        if (tabScroll.hidden !== hide) tabScroll.hidden = hide;
+        if (hide) return;
+        const atEnd = atLastTab();
+        const label = atEnd ? '지도 탭 처음으로 이동' : '더 많은 지도 탭 보기';
+        if (tabScroll.getAttribute('aria-label') === label) return;
+        tabScroll.setAttribute('aria-label', label);
+        tabScroll.textContent = atEnd ? '‹ 처음' : '더 보기 ›';
+      }
+      tabScroll.addEventListener('click', () => {
+        const left = atLastTab() ? 0 : tabs.scrollLeft + tabs.clientWidth * 0.8;
+        tabs.scrollTo({left, behavior: reducedMotion.matches ? 'auto' : 'smooth'});
+      });
+      tabs.addEventListener('scroll', updateTabScroll, {passive: true});
+      tabs.addEventListener('tabschange',()=>requestAnimationFrame(updateTabScroll));
+      window.addEventListener('resize', updateTabScroll, {passive: true});
+      window.addEventListener('load', updateTabScroll, {once: true});
+      document.fonts?.ready.then(updateTabScroll);
+      updateTabScroll();
+      const viewportHeight=()=>window.visualViewport?.height||window.innerHeight;
+      const update=()=>{button.hidden=!mobile.matches||window.scrollY+viewportHeight()>=document.documentElement.scrollHeight-8};
+      button.addEventListener('click',()=>{
+        const panel=document.getElementById('panel');
+        const offset=tabBar.getBoundingClientRect().height+12;
+        const panelTop=panel.getBoundingClientRect().top+window.scrollY-offset;
+        const top=panelTop>window.scrollY+24?panelTop:window.scrollY+viewportHeight()*.75;
+        window.scrollTo({top,behavior:reducedMotion.matches?'auto':'smooth'});
+      });
+      window.addEventListener('scroll',update,{passive:true});
+      window.addEventListener('resize',update,{passive:true});
+      window.visualViewport?.addEventListener('resize',update,{passive:true});
+      const resizeObserver=new ResizeObserver(update);
+      resizeObserver.observe(document.querySelector('main'));
+      resizeObserver.observe(document.getElementById('panel'));
+      window.addEventListener('load',update,{once:true});
+      update();
+    })();
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <dialog id="wellPhoto" aria-labelledby="wellPhotoTitle">
+    <div class="well-photo-bar">
+      <button id="wellPhotoBack" type="button" autofocus>돌아가기</button>
+      <div><h2 id="wellPhotoTitle"></h2><p id="wellPhotoAddress"></p></div>
+    </div>
+    <div id="wellPhotoFrame" aria-label="관정 주변 거리뷰"></div>
+  </dialog>
+  <script src="/app.js?v=20261214-review2"></script>
+</body>
+</html>
