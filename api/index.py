@@ -1166,39 +1166,13 @@ def _gw_num(row, *keys):
 
 
 
-@app.get("/api/groundwater-level")
-def groundwater_level(gennum: int, start: str = Query(None), end: str = Query(None),
-                       _: None = Depends(rate_limit)):
-    key = os.getenv("GIMS_API_KEY", "").strip().strip('"').strip("'")
-    if not key:
-        raise HTTPException(503, "지하수위 자료 인증 설정이 필요합니다.", headers={"X-Data-Error": "configuration"})
-    kst = timezone(timedelta(hours=9))
-    today = datetime.now(kst).date()
-    try:
-        end_day = datetime.strptime(end, "%Y-%m-%d").date() if end else today
-        start_day = datetime.strptime(start, "%Y-%m-%d").date() if start else end_day - timedelta(days=29)
-    except ValueError as exc:
-        raise HTTPException(400, "날짜는 YYYY-MM-DD 형식으로 입력해 주세요.") from exc
-    if start_day > end_day:
-        raise HTTPException(400, "시작일은 종료일보다 늦을 수 없습니다.")
-    if (end_day - start_day).days > 366:
-        raise HTTPException(400, "조회 기간은 최대 1년까지 가능합니다.")
-    if end_day > today:
-        raise HTTPException(400, "미래 날짜는 조회할 수 없습니다.")
-    cache_key = f"gwlevel:{gennum}"
-    cached = cache_get(cache_key)
-    if cached is not None:
-        return cached
-    # datatype=5(연보용/기간조회) is rejected (INVALID_VALUE) for every date range tried against this
-    # key, while datatype=1(실시간) works but always returns only the latest ~11 hourly readings
-    # regardless of begindate/enddate -- confirmed by direct probing, not documented anywhere fetchable.
-    # begindate/enddate are still required by the API (PARAM_REQUIRED without them) even though their
-    # values don't filter anything for datatype=1, so this keeps sending them for that reason only.
+def _hourly_levels(gennum, key, start_day, end_day):
+    # GIMS datatype 1 requires dates but returns only the latest hourly readings.
     payload = get_json(
-        "http://www.gims.go.kr/api/data/observationStationTimeService/observationStationTimeService",
+        "https://www.gims.go.kr/api/data/observationStationTimeService/observationStationTimeService",
         params={"KEY": key, "type": "JSON", "gennum": gennum, "datatype": 1,
                 "begindate": start_day.strftime("%Y%m%d"), "enddate": end_day.strftime("%Y%m%d")},
-        timeout=30,
+        timeout=6,
     )
     _check_gims_error(payload)
     records = _find_records(payload) or []
@@ -1216,15 +1190,78 @@ def groundwater_level(gennum: int, start: str = Query(None), end: str = Query(No
             "ec": _gw_num(row, "ec", "EC"),
         })
     series.sort(key=lambda r: r["date"])
+    return series
+
+
+def _daily_levels(gennum, start_day, end_day):
+    # The public GIMS map uses station GENNUM as gwelNo and unit 4 for daily data.
+    payload = get_json(
+        "https://new.gims.go.kr/igis/rest/api/public/asstmntnw/chart",
+        headers={**GIMS_WELL_HEADERS, "X-Service-Name": "odmgwel-service"},
+        params={"gwelNo": gennum, "hrUnitId": "4", "bgngYmd": start_day.strftime("%Y%m%d"),
+                "endYmd": end_day.strftime("%Y%m%d")}, timeout=12,
+    )
+    invalid = HTTPException(502, "GIMS 일별 자료 형식을 확인할 수 없습니다.",
+                            headers={"X-Data-Error": "invalid_response"})
+    if not isinstance(payload, dict) or payload.get("status") != "success" or not isinstance(payload.get("data"), list):
+        raise invalid
+    daily = {}
+    for row in payload["data"]:
+        if not isinstance(row, dict):
+            continue
+        try:
+            day = datetime.fromisoformat(str(row.get("obsrvnDt"))).date()
+        except ValueError:
+            continue
+        if start_day <= day <= end_day:
+            daily[day] = {"date": day.isoformat(), "level_elev": _gw_num(row, "wtlv"),
+                          "level_depth": None, "water_temp": _gw_num(row, "wttmVl"),
+                          "ec": _gw_num(row, "elcdVl")}
+    if payload["data"] and not daily:
+        raise invalid
+    return [daily[day] for day in sorted(daily)]
+
+
+@app.get("/api/groundwater-level")
+def groundwater_level(gennum: int, start: str = Query(None), end: str = Query(None),
+                       _: None = Depends(rate_limit)):
+    key = os.getenv("GIMS_API_KEY", "").strip().strip('"').strip("'")
+    kst = timezone(timedelta(hours=9))
+    today = datetime.now(kst).date()
+    try:
+        end_day = datetime.strptime(end, "%Y-%m-%d").date() if end else today
+        start_day = datetime.strptime(start, "%Y-%m-%d").date() if start else end_day - timedelta(days=29)
+    except ValueError as exc:
+        raise HTTPException(400, "날짜는 YYYY-MM-DD 형식으로 입력해 주세요.") from exc
+    if start_day > end_day:
+        raise HTTPException(400, "시작일은 종료일보다 늦을 수 없습니다.")
+    if (end_day - start_day).days > 366:
+        raise HTTPException(400, "조회 기간은 최대 1년까지 가능합니다.")
+    if end_day > today:
+        raise HTTPException(400, "미래 날짜는 조회할 수 없습니다.")
+    prefer_hourly = bool(key and not start and not end)
+    cache_key = f"gwlevel:{gennum}:{start_day}:{end_day}:{prefer_hourly}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+    series = []
+    if prefer_hourly and not cache_get("gims:hourly:offline"):
+        try:
+            series = _hourly_levels(gennum, key, start_day, end_day)
+        except HTTPException as exc:
+            if (exc.headers or {}).get("X-Data-Error") in ("unavailable", "timeout", "tls"):
+                cache_set("gims:hourly:offline", True, 90)
+    hourly = bool(series)
+    if not hourly:
+        series = _daily_levels(gennum, start_day, end_day)
     period = {"start": series[0]["date"], "end": series[-1]["date"]} if series else {"start": None, "end": None}
-    result = {"gennum": gennum, "period": period, "series": series, "realtime_only": True,
+    result = {"gennum": gennum, "period": period, "series": series, "realtime_only": hourly,
+              "interval": "hourly" if hourly else "daily",
               "fetched_at": datetime.now(timezone.utc).isoformat(),
-              "source": "GIMS 국가지하수측정자료조회서비스(observationStationTimeService, 실시간)"}
+              "source": "GIMS 국가지하수측정자료조회서비스(실시간)" if hourly else "GIMS 공개 지도 측정망(일별)"}
     if series:
-        cache_set(cache_key, result, 600)
+        cache_set(cache_key, result, 600 if hourly else 300)
     return result
-
-
 
 
 def _check_gims_error(payload):

@@ -1,0 +1,129 @@
+/* Activated by mobile.js only while the map uses a bottom sheet. */
+body.mobile-ui {
+  --edge: max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --bar: calc(56px + env(safe-area-inset-bottom));
+  height:100vh; height:100dvh; overflow:hidden;
+}
+.mobile-ui #mobileScrollDown,.mobile-ui .panel-nav-heading,.mobile-ui .resizer,
+.mobile-ui .header-right,.mobile-ui .brand small,.mobile-ui .coord {display:none!important}
+.mobile-ui header {height:46px;padding:0 var(--edge);box-shadow:none}
+.mobile-ui .brand {font-size:16px;gap:7px}
+.mobile-ui .gw-brand-logo {width:43px;height:31px}
+.mobile-ui .header-guide {font-size:13px;padding:8px 10px}
+.mobile-ui .search {height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px var(--edge);position:relative;z-index:25}
+.mobile-ui .address-wrap {grid-column:1/-1}
+.mobile-ui #address {min-height:44px;font-size:16px;padding:0 12px}
+.mobile-ui #address::placeholder {font-size:13px}
+.mobile-ui .go {min-height:44px;padding:0 4px;font-size:14px;white-space:nowrap}
+.mobile-ui .suggest-list {max-height:min(37dvh,240px);overflow:auto}
+.mobile-ui .recent-list {padding:3px var(--edge);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.mobile-ui .recent-chip,.mobile-ui .recent-toggle {flex:none;font-size:12px}
+.mobile-ui .recent-remove,.mobile-ui .recent-pin,.mobile-ui .recent-go {min-height:38px;min-width:38px;opacity:1;pointer-events:auto}
+.mobile-ui .recent-go {max-width:min(210px,51vw)}
+.mobile-ui:not(.well-photo-only) main {display:flex;flex:1 1 0;flex-direction:column;min-height:0;padding-bottom:var(--bar)}
+.mobile-ui:not(.well-photo-only) main .side {display:contents;visibility:visible}
+.mobile-ui .tab-bar {order:1;display:grid;position:relative;grid-template-columns:minmax(0,1fr) auto;gap:2px;padding:4px var(--edge) 3px;min-width:0}
+.mobile-ui .panel-groups {grid-column:1/-1;padding:2px}
+.mobile-ui .panel-groups button,.mobile-ui .tab-bar .tab {min-height:44px;font-size:14px}
+.mobile-ui .tab-bar .tabs {position:static;width:100%;display:flex;flex-wrap:nowrap;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0;padding:0}
+.mobile-ui .tab-bar .tab {flex:none;padding:6px 11px}
+.mobile-ui .tab-bar .tab[hidden],.mobile-ui .tab-bar:has([data-panel-group="field"][aria-pressed="true"]) :is(.tabs,#tabScrollButton){display:none}
+.mobile-ui .tab-bar:has([data-panel-group="observe"][aria-pressed="true"]) .tab:not([hidden]) {flex:1 0 auto;padding-inline:6px}
+.mobile-ui #tabScrollButton:not([hidden]){font-size:12px;padding-inline:5px;min-width:48px}
+.mobile-ui:not(.well-photo-only) #mapWrap {order:2;height:auto;flex:1 1 0;min-height:0;overflow:hidden}
+.mobile-ui .sat-toggle {min-height:44px;top:9px;right:var(--edge)}
+.mobile-ui #mapWrap:has(.leaflet-popup) :is(.sat-toggle,.map-opacity,.hydro-map-legend,.floating-legend) {visibility:hidden}
+.mobile-ui .leaflet-control-zoom a {width:38px;height:38px;line-height:38px}
+.mobile-ui .well-map-marker {transform-box:fill-box;transform-origin:center;transform:scale(1.65)}
+.mobile-ui .well-map-marker.is-selected-well {transform:scale(1.48)}
+.mobile-ui[data-map-view="wells"] .location-marker {pointer-events:none}
+.mobile-ui .leaflet-popup-content {max-width:calc(100vw - 68px);max-height:calc(var(--map-height,400px) - 75px);overflow:auto;margin:14px 16px}
+.mobile-ui .leaflet-popup-content-wrapper {border-radius:14px}
+.mobile-ui #map a.leaflet-popup-close-button {width:42px;height:42px;line-height:42px;font-size:25px;color:var(--navy);background:white;border-radius:50%}
+.mobile-ui .well-popup {min-width:0;width:min(282px,calc(100vw - 70px))}
+.mobile-ui .well-popup .well {padding:0 0 3px}
+.mobile-ui .well-popup .well-title {padding-right:28px}
+.mobile-ui .well-popup .well-address {padding-right:18px}
+.mobile-ui .well-title em {font-size:13px;font-weight:600;color:#365d17}
+.mobile-ui .well {font-size:14px}
+.mobile-ui .well-meta small {font-size:12px}
+.mobile-ui .well-meta strong {font-size:14px}
+.mobile-ui .well-select:not(.is-selected) .well-meta span:nth-child(n+3),
+.mobile-ui .well-popup .well-meta span:nth-child(n+3) {display:none}
+.mobile-ui .well-select:not(.is-selected) .well-address {display:none}
+.mobile-ui .well-select:not(.is-selected) .well-meta {display:flex;margin-top:4px;gap:12px}
+.mobile-ui .well-select:not(.is-selected) .well-meta span {padding:0;background:none}
+.mobile-ui .well-select:not(.is-selected) .well-meta :is(small,strong) {display:inline;margin-right:4px}
+.mobile-ui .well-select {padding:12px 8px}
+.mobile-ui .well-popup button {min-height:44px}
+.mobile-ui .well-popup .field-from-well {margin-bottom:0}
+.mobile-ui .map-wrap.roadview-mode #map {width:min(46vw,190px);height:min(30vh,135px);left:var(--edge);bottom:62px}
+.mobile-ui #mapWrap.roadview-mode:not(.mini-open) #map {visibility:hidden;pointer-events:none}
+.mobile-ui #mapWrap.roadview-mode .map-tip {display:block;top:auto;bottom:12px;left:calc(104px + var(--edge));max-width:calc(100% - 118px - var(--edge));padding:6px 9px;font-size:12px}
+.mini-switch {display:none}
+.roadview-mode .mini-switch {display:block;position:absolute;bottom:10px;left:var(--edge);z-index:661;min-height:44px;width:96px;background:#fff;border:0;border-radius:10px;color:var(--navy);font-weight:600;box-shadow:var(--shadow-sm)}
+.mobile-ui #hydroMapLegend {left:var(--edge);bottom:82px;width:min(270px,calc(100% - 64px))}
+.mobile-ui .hydro-map-legend-body,.mobile-ui .geology-legend-body {max-height:max(60px,min(32dvh,calc(var(--map-height,400px) - 190px)));overflow:auto}
+.map-opacity:not([hidden]) {position:absolute;z-index:605;left:var(--edge);right:var(--edge);bottom:24px;max-width:475px;background:#fffffff5;border-radius:12px;box-shadow:var(--shadow-md);padding:3px 9px;display:flex;align-items:center;gap:7px}
+.map-opacity select {height:44px;width:37%;padding:0 2px;border:none;color:var(--navy);font-size:13px;background:none}
+.map-opacity label {display:flex;gap:4px;align-items:center;flex:1;min-width:0;white-space:nowrap;font-size:12px}
+.map-opacity input {min-width:40px;flex:1;height:44px;padding:0;accent-color:#315f47}
+.mobile-sheet {position:fixed;inset:auto 0 var(--keyboard,0px);z-index:45;background:white;border-radius:18px 18px 0 0;box-shadow:0 -3px 16px #14362626;display:flex;flex-direction:column;height:min(78dvh,calc(100dvh - var(--keyboard,0px) - 8px));transform:translateY(calc(100% - var(--bar)));transition:transform .2s ease-out}
+.mobile-sheet.expanded {transform:translateY(0)}
+.sheet-handle {touch-action:none;cursor:grab;position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid var(--line);background:none;font-size:15px;font-weight:600;color:var(--navy);height:var(--bar);flex:none;padding:10px max(16px,var(--edge)) env(safe-area-inset-bottom)}
+.sheet-handle::before {content:"";position:absolute;top:6px;left:calc(50% - 19px);width:38px;height:4px;border-radius:3px;background:#b3c4bb}
+.sheet-handle span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sheet-handle strong {flex:none;font-size:13px;padding:7px 12px;border-radius:18px;background:#eaf3e2;color:#335d28}
+.sheet-content {min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:max(12px,env(safe-area-inset-bottom));scroll-padding-block:16px}
+.sheet-content .panel {padding:14px max(14px,var(--edge));overflow-wrap:anywhere}
+.sheet-content .panel h1 {font-size:20px}
+.sheet-content .panel :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {min-width:0;max-width:100%;min-height:44px;font-size:16px}
+.sheet-content .panel button,.sheet-content .panel .metric-picker label {min-height:44px;font-size:14px}
+.sheet-content .panel .metric span,.sheet-content .panel .well-control label,.sheet-content .weather-control label,.sheet-content .panel .chart-legend,.sheet-content .panel .chart-legend span {font-size:13px}
+.sheet-content .weather-control {grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet-content .weather-control input {padding-inline:3px}
+.sheet-content .weather-chart text {font-size:13px;font-weight:500}
+.sheet-content .weather-chart :is(path,polyline) {vector-effect:non-scaling-stroke}
+.sheet-content .weather-table {font-size:14px}
+.sheet-content .weather-table :is(td,th) {padding:11px 9px}
+.sheet-content .summary-export {margin:10px 14px}
+.sheet-content .map-contact {flex-wrap:wrap;justify-content:center;gap:2px}
+.sheet-content .usage-note summary {min-height:44px;font-size:12px}
+@media(max-height:610px) {
+  .mobile-ui {--bar:50px}
+  .mobile-sheet {height:calc(96dvh - var(--keyboard,0px))}
+  .mobile-ui .search {padding-block:3px}
+  .mobile-ui #mapWrap.roadview-mode .map-tip {font-size:11px}
+}
+@media(min-width:560px) and (max-height:610px) {
+  .mobile-ui .search {grid-template-columns:minmax(0,1fr) repeat(3,84px)}
+  .mobile-ui .address-wrap {grid-column:auto}
+  .mobile-ui .tab-bar {grid-template-columns:minmax(266px,39%) minmax(0,1fr) auto;gap:6px;padding-block:2px}
+  .mobile-ui .panel-groups {grid-column:1}
+  .mobile-ui .panel-groups button,.mobile-ui .tab-bar .tab {font-size:13px;padding-inline:6px}
+  .mobile-ui #hydroMapLegend {bottom:24px;left:56px;width:32%}
+  .mobile-ui .map-opacity {left:auto;width:55%}
+  .mobile-ui .hydro-map-legend-body {max-height:calc(var(--map-height,250px) - 94px)}
+  .mobile-ui .well-popup {width:292px}
+}
+@media(prefers-reduced-motion:reduce){.mobile-sheet{transition:none}}
+.show-well {display:none}
+.mobile-ui .well-popup .show-well {display:block;width:100%;border:1px solid var(--line);background:white;border-radius:9px;color:var(--navy);font-size:14px;font-weight:600}
+.mobile-ui #map:has(.leaflet-popup) .leaflet-control-zoom {visibility:hidden}
+.mobile-ui .tab-bar:has([data-panel-group="map"][aria-pressed="true"]) #tabScrollButton:not([hidden]) {display:block!important}
+.mobile-ui[data-map-view="wells"] .panel>.metrics:has(+ .well-status-success),
+.mobile-ui[data-map-view="wells"] .panel>.well-status-success {display:none}
+.mobile-ui[data-map-view="wells"] .well-control {margin:8px 0}
+.mobile-ui[data-map-view="wells"] .well-marker-key {padding:6px 0}
+.mobile-ui .well-popup {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mobile-ui .well-popup .well,.mobile-ui .well-popup .field-from-well {grid-column:1/-1}
+.mobile-ui .well-popup button {margin:0;padding:6px;font-size:13px}
+@media(min-width:560px) and (max-height:610px) {
+  .mobile-ui .well-popup .well-address {display:none}
+  .mobile-ui .well-popup .well-meta {display:flex;margin-top:4px}
+  .mobile-ui .well-popup .well-meta span {padding:0;background:none}
+  .mobile-ui .well-popup .well-meta :is(small,strong) {display:inline;margin-right:4px}
+  .mobile-ui .well-popup {grid-template-columns:0.8fr 1.2fr 1.2fr;gap:4px}
+  .mobile-ui .well-popup .field-from-well {grid-column:auto}
+  .mobile-ui .well-popup button {font-size:12px;padding:4px}
+}
