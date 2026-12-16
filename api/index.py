@@ -532,19 +532,28 @@ def _kma_observations(lat, lon, date_from=None, date_to=None, days=7):
         raise HTTPException(503, "Vercel에 KMA_AUTH_KEY를 등록해 주세요.")
     station = _nearest_kma_station(lat, lon)
     start, end = _kma_period(date_from, date_to, days)
-    try:
-        response = requests.get(
-            "https://apihub.kma.go.kr/api/typ01/url/kma_sfctm3.php",
-            params={"tm1": start.strftime("%Y%m%d%H%M"), "tm2": end.strftime("%Y%m%d%H%M"),
-                    "stn": station["id"], "help": 0, "authKey": auth_key},
-            headers=HEADERS, timeout=60,
-        )
-        response.raise_for_status()
-    except requests.RequestException as exc:
-        status = exc.response.status_code if exc.response is not None else "no-response"
-        print(f"KMA request failed: {type(exc).__name__}, status={status}")
-        raise HTTPException(502, f"기상청 시간자료 요청 실패(상태: {status}).") from exc
-
+    # Cache observations only. Distance to the station varies by search location.
+    key = f"kma:{station['id']}:{start:%Y%m%d%H%M}:{end:%Y%m%d%H%M}"
+    cached = cache_get(key)
+    if cached is not None:
+        return station, cached, start, end
+    for attempt in range(2):
+        try:
+            response = requests.get(
+                "https://apihub.kma.go.kr/api/typ01/url/kma_sfctm3.php",
+                params={"tm1": start.strftime("%Y%m%d%H%M"), "tm2": end.strftime("%Y%m%d%H%M"),
+                        "stn": station["id"], "help": 0, "authKey": auth_key},
+                headers=HEADERS, timeout=(3, 15),
+            )
+            response.raise_for_status()
+            break
+        except requests.RequestException as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            if attempt == 0 and (status in (502, 503, 504) or
+                                 isinstance(exc, (requests.Timeout, requests.ConnectionError))):
+                continue
+            print(f"KMA request failed: {type(exc).__name__}, status={status}")
+            raise HTTPException(502, "기상청 시간자료를 받지 못했습니다. 잠시 후 다시 조회해 주세요.") from exc
 
     rows = []
     for line in response.text.splitlines():
@@ -568,6 +577,8 @@ def _kma_observations(lat, lon, date_from=None, date_to=None, days=7):
     if not rows:
         print(f"KMA response contained no observations for station={station['id']}")
         raise HTTPException(502, "기상청 응답에서 관측자료를 찾지 못했습니다.")
+    if len(rows) == int((end - start).total_seconds() // 3600) + 1:
+        cache_set(key, rows, 300)
     return station, rows, start, end
 
 
