@@ -1,4 +1,5 @@
 /* Activated by mobile.js only while the map uses a bottom sheet. */
+html.mobile-map-root {overflow:hidden;overscroll-behavior:none}
 body.mobile-ui {
   --edge: max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
   --bar: calc(56px + env(safe-area-inset-bottom));
@@ -34,8 +35,6 @@ body.mobile-ui {
 .mobile-ui .sat-toggle {min-height:44px;top:9px;right:var(--edge)}
 .mobile-ui #mapWrap:has(.leaflet-popup) :is(.sat-toggle,.map-opacity,.hydro-map-legend,.floating-legend) {visibility:hidden}
 .mobile-ui .leaflet-control-zoom a {width:38px;height:38px;line-height:38px}
-.mobile-ui .well-map-marker {transform-box:fill-box;transform-origin:center;transform:scale(1.65)}
-.mobile-ui .well-map-marker.is-selected-well {transform:scale(1.48)}
 .mobile-ui[data-map-view="wells"] .location-marker {pointer-events:none}
 .mobile-ui .leaflet-popup-content {max-width:calc(100vw - 68px);max-height:calc(var(--map-height,400px) - 75px);overflow:auto;margin:14px 16px}
 .mobile-ui .leaflet-popup-content-wrapper {border-radius:14px}
@@ -77,7 +76,8 @@ body.mobile-ui {
 .sheet-content {min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:max(12px,env(safe-area-inset-bottom));scroll-padding-block:16px}
 .sheet-content .panel {padding:14px max(14px,var(--edge));overflow-wrap:anywhere}
 .sheet-content .panel h1 {font-size:20px}
-.sheet-content .panel :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {min-width:0;max-width:100%;min-height:44px;font-size:16px}
+/* Override desktop ID selectors, including #fieldForm, without disabling pinch zoom. */
+.mobile-ui #sheetContent :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {min-width:0;max-width:100%;min-height:44px;font-size:16px}
 .sheet-content .panel button,.sheet-content .panel .metric-picker label {min-height:44px;font-size:14px}
 .sheet-content .panel .metric span,.sheet-content .panel .well-control label,.sheet-content .weather-control label,.sheet-content .panel .chart-legend,.sheet-content .panel .chart-legend span {font-size:13px}
 .sheet-content .weather-control {grid-template-columns:repeat(2,minmax(0,1fr))}

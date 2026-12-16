@@ -41,7 +41,12 @@
     const topo=L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,zIndex:BASE_Z,attribution:'© OpenTopoMap · OpenStreetMap contributors · SRTM'});
     const locationIcon=L.divIcon({className:'location-marker',html:'<span class="location-marker-shape"><i></i></span>',iconSize:[34,42],iconAnchor:[17,40],popupAnchor:[0,-38]});
     const pin=L.marker([state.lat,state.lon],{icon:locationIcon,title:'선택한 기준 위치',alt:'선택한 기준 위치',zIndexOffset:500}).bindTooltip('선택한 기준 위치',{direction:'top',offset:[0,-36]}).addTo(map);
-    function wellMarkerStyle(selected=false){return {radius:selected?9:6,color:selected?'#173f36':'#fff',weight:selected?3:1.5,opacity:1}}
+    // Keep the hit area and drawing anchored to the same Leaflet point at any zoom.
+    function wellMarkerStyle(selected=false){
+      const mobile=window.gwMobile?.active;
+      const radius=mobile ? (selected?13:10) : (selected?9:6);
+      return {radius,color:selected?'#173f36':'#fff',weight:selected?3:1.5,opacity:1};
+    }
     function highlightWellMarker(marker,selected){marker.setStyle(wellMarkerStyle(selected));marker.getElement()?.classList.toggle('is-selected-well',selected);if(selected)marker.bringToFront()}
     function wellMarkerKey(){return '<div class="well-marker-key" aria-label="지도 기호 안내"><span><i class="key-location" aria-hidden="true"></i>기준 위치</span><span><i class="key-well" aria-hidden="true"></i>주변 관정</span><span><i class="key-selected" aria-hidden="true"></i>선택 관정</span></div>'}
 
@@ -587,7 +592,12 @@ d.items.slice(0,markerCount).forEach((x,i)=>{const marker=L.circleMarker([x.lat,
     (function initSideLayout(){let saved=null;try{saved=JSON.parse(localStorage.getItem(SIDE_KEY))}catch(e){}applySideWidth(saved&&Number.isFinite(saved.w)?saved.w:SIDE_DEFAULT);setSideCollapsed(!!(saved&&saved.collapsed),false)})();
     const RECENT_KEY='aqua_recent_locations';
     let recentsExpanded=false;
-    function loadRecents(){try{return JSON.parse(localStorage.getItem(RECENT_KEY))||[]}catch(e){return[]}}
+    function loadRecents(){
+      try{
+        const rows=JSON.parse(localStorage.getItem(RECENT_KEY));
+        return Array.isArray(rows)?rows.map(r=>({...r,address:decodeLinkLabel(r.address)})):[];
+      }catch(e){return[]}
+    }
     function saveRecents(list){try{localStorage.setItem(RECENT_KEY,JSON.stringify(list))}catch(e){}}
     function addRecent(lat,lon,address){if(!address||address==='지도에서 선택한 위치')return;const existing=loadRecents().find(r=>Math.abs(r.lat-lat)<.0005&&Math.abs(r.lon-lon)<.0005);let list=loadRecents().filter(r=>!(Math.abs(r.lat-lat)<.0005&&Math.abs(r.lon-lon)<.0005));list.unshift({lat,lon,address,pinned:existing?existing.pinned:false,ts:Date.now()});const pinned=list.filter(r=>r.pinned),others=list.filter(r=>!r.pinned).slice(0,10);saveRecents([...pinned,...others]);renderRecents()}
     function togglePin(i){const list=loadRecents();if(list[i]){list[i].pinned=!list[i].pinned;saveRecents(list);renderRecents()}}
@@ -606,9 +616,18 @@ d.items.slice(0,markerCount).forEach((x,i)=>{const marker=L.circleMarker([x.lat,
     function normalizeWellRadius(value){
       return [0.2,0.5,1,2,5].includes(Number(value))?Number(value):0.2;
     }
+    // URLSearchParams already decoded the outer query. Some redirectors also
+    // encode the Korean label itself. Decode that layer once, never the whole URL.
+    function decodeLinkLabel(value){
+      if(!value || !/%E[A-D](?:%[89AB][\dA-F]){2}/i.test(value))return value;
+      try{
+        const text=decodeURIComponent(value.replace(/\+/g,' '));
+        return /[가-힣]/.test(text) ? text : value;
+      }catch{return value}
+    }
     function wellFromUrl(params) {
       const id = params.get('well');
-      const kind = params.get('kind');
+      const kind = decodeLinkLabel(params.get('kind'));
       if (params.get('view') !== 'wells' || !id || id.length > 80) return null;
       const lat=parseFloat(params.get('wellLat')), lon=parseFloat(params.get('wellLon'));
       if(!params.has('wellLat') && !params.has('wellLon'))return {id, kind, lat: state.lat, lon: state.lon};
@@ -642,7 +661,7 @@ d.items.slice(0,markerCount).forEach((x,i)=>{const marker=L.circleMarker([x.lat,
     }if(state.satellite)params.set('sat','1');const url=new URL(location.href);url.search=params.toString();return url}
     let historyReady=false;
     function syncUrl(mode='push'){if(photoOnly)return;try{const url=currentShareUrl();if(!historyReady){history.replaceState(null,'',url);historyReady=true;return}if(mode==='push')history.pushState(null,'',url);else if(mode==='replace')history.replaceState(null,'',url)}catch(e){}}
-    function applyUrlState(){const params=new URLSearchParams(location.search),lat=parseFloat(params.get('lat')),lon=parseFloat(params.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return false;state.lat=lat;state.lon=lon;state.isDefault=false;state.address=params.get('addr')||`위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}`;state.satellite=params.get('sat')==='1';return true}
+    function applyUrlState(){const params=new URLSearchParams(location.search),lat=parseFloat(params.get('lat')),lon=parseFloat(params.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return false;state.lat=lat;state.lon=lon;state.isDefault=false;state.address=decodeLinkLabel(params.get('addr'))||`위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}`;state.satellite=params.get('sat')==='1';return true}
 
     async function soil(){
       base();clear();
@@ -694,7 +713,7 @@ d.items.slice(0,markerCount).forEach((x,i)=>{const marker=L.circleMarker([x.lat,
     function locate(){const button=document.getElementById('locate');if(!navigator.geolocation){showSearchError('이 브라우저는 위치 정보를 지원하지 않습니다.');return}button.disabled=true;button.textContent='위치 확인 중';navigator.geolocation.getCurrentPosition(async pos=>{await applyLocatedAddress(pos.coords.latitude,pos.coords.longitude,true,{accuracy:pos.coords.accuracy,timestamp:pos.timestamp});button.disabled=false;button.textContent='현재위치'},err=>{button.disabled=false;button.textContent='현재위치';showSearchError('현재 위치를 가져오지 못했습니다. 위치 권한을 확인해 주세요.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
     document.getElementById('search').onclick=search;
     document.getElementById('address').oninput=e=>{const q=e.target.value.trim();clearTimeout(suggestTimer);if(parseCoordInput(q)||q.length<2){hideSuggest();return}suggestTimer=setTimeout(()=>fetchSuggest(q),300)};
-    document.getElementById('address').onkeydown=e=>{if(e.key==='ArrowDown'&&suggestItems.length){e.preventDefault();suggestActive=Math.min(suggestActive+1,suggestItems.length-1);renderSuggest()}else if(e.key==='ArrowUp'&&suggestItems.length){e.preventDefault();suggestActive=Math.max(suggestActive-1,-1);renderSuggest()}else if(e.key==='Escape'){hideSuggest()}else if(e.key==='Enter'){if(suggestActive>=0&&suggestItems[suggestActive]){e.preventDefault();selectSuggest(suggestActive)}else{hideSuggest();search()}}};
+    document.getElementById('address').onkeydown=e=>{if(e.isComposing)return;if(e.key==='ArrowDown'&&suggestItems.length){e.preventDefault();suggestActive=Math.min(suggestActive+1,suggestItems.length-1);renderSuggest()}else if(e.key==='ArrowUp'&&suggestItems.length){e.preventDefault();suggestActive=Math.max(suggestActive-1,-1);renderSuggest()}else if(e.key==='Escape'){hideSuggest()}else if(e.key==='Enter'){if(suggestActive>=0&&suggestItems[suggestActive]){e.preventDefault();selectSuggest(suggestActive)}else{hideSuggest();search()}}};
     document.getElementById('addressSuggest').addEventListener('mousedown',e=>e.preventDefault());
     document.getElementById('address').addEventListener('blur',()=>setTimeout(hideSuggest,120));
     document.getElementById('locate').onclick=locate;

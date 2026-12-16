@@ -32,7 +32,14 @@
   };
   const resize = new ResizeObserver(sizeMap);
   function setMode() {
+    document.documentElement.classList.toggle('mobile-map-root', mobile.matches);
     body.classList.toggle('mobile-ui',mobile.matches);
+    // Resize existing circles too, e.g. when rotating across the desktop breakpoint.
+    map.eachLayer(layer=>{
+      if(layer.options?.className !== 'well-map-marker')return;
+      const selected=layer.getElement()?.classList.contains('is-selected-well');
+      layer.setRadius(wellMarkerStyle(selected).radius);
+    });
     if(mobile.matches) {
       mapWrap.append(mini);
       toggleMini(false);
@@ -260,17 +267,48 @@
       fitCharts();
     }
   }
+  // Safari can scroll the whole page to reveal a focused control. Keep the
+  // scroll adjustment inside the sheet and restore the map after dismissal.
+  let frame=0, settleTimer, wasEditing=false;
   function keyboard() {
-    if(!mobile.matches)return;
-    const v = window.visualViewport;
-    const focus = document.activeElement;
-    const editing = content.contains(focus) && focus.matches('input,select,textarea');
-    sheet.style.setProperty('--keyboard',editing && v?Math.max(0,innerHeight-v.height-v.offsetTop)+'px':'0px');
-    if(editing && opened)requestAnimationFrame(()=>focus.scrollIntoView({block:'nearest'}));
+    if(frame || !mobile.matches)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(!mobile.matches)return;
+      const v=window.visualViewport, focus=document.activeElement;
+      const editing=focus?.matches('input,select,textarea');
+      const inSheet=editing && opened && content.contains(focus);
+      const zoomed=v && Math.abs(v.scale-1)>0.02;
+      if(zoomed)return;
+      const bottom=v ? Math.max(0,innerHeight-v.height-v.offsetTop) : 0;
+      sheet.style.setProperty('--keyboard',(inSheet?bottom:0)+'px');
+      if(inSheet){
+        const area=content.getBoundingClientRect(), rect=focus.getBoundingClientRect();
+        const low=area.top+10, high=area.bottom-10;
+        if(rect.top<low || rect.height>high-low)content.scrollTop+=rect.top-low;
+        else if(rect.bottom>high)content.scrollTop+=rect.bottom-high;
+      }
+      if(editing)wasEditing=true;
+      if(wasEditing && !editing && bottom<2){
+        if(window.scrollX || window.scrollY)window.scrollTo(0,0);
+        scheduleMapResize();
+      }
+    });
+  }
+  function afterEdit(){
+    keyboard();
+    clearTimeout(settleTimer);
+    settleTimer=setTimeout(()=>{
+      keyboard();
+      requestAnimationFrame(()=>{
+        if(!document.activeElement?.matches('input,select,textarea'))wasEditing=false;
+      });
+    },450);
   }
   window.visualViewport?.addEventListener('resize',keyboard);
-  content.addEventListener('focusin',keyboard);
-  content.addEventListener('focusout',()=>requestAnimationFrame(keyboard));
+  window.visualViewport?.addEventListener('scroll',keyboard);
+  document.addEventListener('focusin',keyboard);
+  document.addEventListener('focusout',afterEdit);
   $('address').addEventListener('focus',()=>open(false));
   panel.addEventListener('click',e=>{
     if(e.target.closest('[data-field-view],[data-hydro-zoom]'))open(false);
